@@ -3,7 +3,7 @@
   <!-- CABEÇALHO -->
   <header class="topo">
     <div class="container">
-      <a class="marca" href="index.html">
+      <a class="marca" href="{{ url('/') }}">
         <img src="{{ asset('assets/web/img/logo-apdasp.jpeg') }}" alt="Logotipo da APDASP">
         <div>
           <strong>APDASP</strong>
