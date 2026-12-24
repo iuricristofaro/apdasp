@@ -11,6 +11,6 @@ class ParceirosController extends Controller
     {
         $parceiros = ParceiroApoiador::ativos()->ordenados()->get();
 
-        return view('web.parceiros', compact('parceiros'));
+        return view('web.parceiros.parceiros', compact('parceiros'));
     }
 }

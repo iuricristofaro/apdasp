@@ -22,7 +22,7 @@
           @endforeach
         </ul>
       @endif
-      <p style="margin-top:1.5rem">Resultados das rodadas na página <a href="{{ route('web.esporte.resultados') }}">Resultados</a>.</p>
+      <p style="margin-top:1.5rem">Resultados das rodadas na página <a href="{{ route('resultados') }}">Resultados</a>.</p>
     </div>
   </section>
 @endsection

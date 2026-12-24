@@ -1,30 +1,36 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Associação › Diretoria</nav>
-    <h1>Diretoria</h1>
-    <p>Quem conduz a associação no mandato atual.</p>
-</section>
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Associação<span>›</span>Diretoria</div>
+        <h1>Diretoria</h1>
+        <p>Quem conduz a associação no mandato atual.</p>
+    </div>
+</header>
 
-<section class="container">
-    @if ($mandato)
-        <p>Mandato: <strong>{{ $mandato }}</strong></p>
-    @endif
+<section class="secao">
+    <div class="container">
+        @if ($mandato)
+            <p>Mandato: <b>{{ $mandato }}</b></p>
+        @endif
 
-    <div class="diretoria-grid">
         @forelse ($membros as $membro)
-            <article class="diretoria-card">
-                @if ($membro->foto_url)
-                    <img src="{{ $membro->foto_url }}" alt="{{ $membro->nome }}" class="avatar">
-                @else
-                    <div class="avatar">{{ $membro->inicial }}</div>
-                @endif
+            @if ($loop->first) <div class="diretoria"> @endif
+            <article class="membro">
+                <div class="foto">
+                    @if ($membro->foto_url)
+                        <img src="{{ $membro->foto_url }}" alt="{{ $membro->nome }}" loading="lazy">
+                    @else
+                        {{ $membro->inicial }}
+                    @endif
+                </div>
                 <h3>{{ $membro->nome }}</h3>
                 <p>{{ $membro->cargo }}</p>
             </article>
+            @if ($loop->last) </div> @endif
         @empty
-            <p>Diretoria em atualização.</p>
+            <p class="legenda">Diretoria em atualização.</p>
         @endforelse
     </div>
 </section>

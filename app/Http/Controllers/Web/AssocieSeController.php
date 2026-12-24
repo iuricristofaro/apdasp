@@ -11,7 +11,7 @@ class AssocieSeController extends Controller
 {
     public function index()
     {
-        return view('web.associe-se', [
+        return view('web.associese.associe-se', [
             'interesses' => PedidoAssociacao::INTERESSES,
         ]);
     }

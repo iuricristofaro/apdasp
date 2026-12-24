@@ -1,32 +1,31 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Multimídia › Galeria de fotos</nav>
-    <h1>Galeria de fotos</h1>
-    <p>Momentos dos jogos, eventos e ações da associação.</p>
-</section>
-
-<section class="container py-5">
-
-    {{-- Filtros --}}
-    <nav class="galeria-filtros" aria-label="Filtrar por categoria">
-        <a href="{{ route('galeria-fotos') }}" class="chip {{ $categoria ? '' : 'ativo' }}">Todas</a>
-        @foreach ($categorias as $cat)
-            <a href="{{ route('galeria-fotos', ['categoria' => $cat]) }}"
-               class="chip {{ $categoria === $cat ? 'ativo' : '' }}">{{ $cat }}</a>
-        @endforeach
-    </nav>
-
-    {{-- Grade --}}
-    <div class="galeria-grid">
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Multimídia<span>›</span>Galeria de fotos</div>
+        <h1>Galeria de fotos</h1>
+        <p>Momentos dos jogos, eventos e ações da associação.</p>
+    </div>
+</header>
+<section class="secao">
+    <div class="container">
+    <div class="albuns">
+        <a href="{{ route('galeria-de-fotos') }}" aria-current="true" class="{{ $categoria ? '' : 'ativo' }}">Todas</a>
+        <a href="{{ route('galeria-de-fotos', ['categoria' => 'Futebol']) }}" class="{{ $categoria === 'Futebol' ? 'ativo' : '' }}">Futebol</a>
+        <a href="{{ route('galeria-de-fotos', ['categoria' => 'Eventos']) }}" class="{{ $categoria === 'Eventos' ? 'ativo' : '' }}">Eventos</a>
+        <a href="{{ route('galeria-de-fotos', ['categoria' => 'Ações sociais']) }}" class="{{ $categoria === 'Ações sociais' ? 'ativo' : '' }}">Ações sociais</a>
+        <a href="{{ route('galeria-de-fotos', ['categoria' => 'Festas']) }}" class="{{ $categoria === 'Festas' ? 'ativo' : '' }}">Festas</a>
+    </div>
+    <!-- Troque cada .foto-item por <a href="img/galeria/foto.jpg"><img src="img/galeria/foto-pequena.jpg" alt="Descrição da foto"></a> -->
+    <div class="galeria">
         @forelse ($fotos as $foto)
-            <figure class="galeria-item">
-                <a href="{{ $foto->imagem_url }}" class="galeria-link"
-                   data-legenda="{{ $foto->legenda }}">
-                    <img src="{{ $foto->miniatura_url }}" alt="{{ $foto->legenda ?: 'Foto da galeria da APDASP' }}"
-                         loading="lazy">
-                </a>
+            <figure>
+                <div class="foto-item">
+                    <a href="{{ $foto->imagem_url }}" class="galeria-link" data-legenda="{{ $foto->legenda }}">
+                        <img src="{{ $foto->miniatura_url }}" alt="{{ $foto->legenda ?: 'Foto da galeria da APDASP' }}" loading="lazy">
+                    </a>
+                </div>
                 @if ($foto->legenda)
                     <figcaption>{{ $foto->legenda }}</figcaption>
                 @endif
@@ -35,10 +34,12 @@
             <p>Nenhuma foto nesta categoria por enquanto.</p>
         @endforelse
     </div>
-
     @if ($fotos->hasPages())
         <div class="mt-4">{{ $fotos->links() }}</div>
     @endif
+    </div>
+
+    </div>
 </section>
 
 {{-- Foto ampliada --}}

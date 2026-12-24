@@ -12,7 +12,7 @@ class ContatoController extends Controller
 {
     public function index()
     {
-        return view('web.contato', [
+        return view('web.contato.contato', [
             'dados'    => ContatoDados::atual(),
             'assuntos' => MensagemContato::ASSUNTOS,
         ]);

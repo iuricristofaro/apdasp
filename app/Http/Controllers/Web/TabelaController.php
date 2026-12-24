@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Campeonato;
+use App\Models\FutebolCampeonato;
 
 class TabelaController extends Controller
 {
     public function index()
     {
-        $campeonato = Campeonato::publicado();
+        $campeonato = FutebolCampeonato::publicado();
 
         return view('web.futebol.tabela', [
             'campeonato' => $campeonato,

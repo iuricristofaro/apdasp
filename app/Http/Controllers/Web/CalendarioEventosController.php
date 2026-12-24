@@ -51,7 +51,7 @@ class CalendarioEventosController extends Controller
         $anterior = $primeiro->modify('-1 month')->format('Y-m');
         $proximo = $primeiro->modify('+1 month')->format('Y-m');
 
-        return view('web.calendario-eventos', compact(
+        return view('web.eventos.calendario-eventos', compact(
             'semanas', 'doMes', 'titulo', 'nomeMes', 'categoria', 'anterior', 'proximo'
         ));
     }

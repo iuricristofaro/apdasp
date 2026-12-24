@@ -13,6 +13,6 @@ class EstatutoController extends Controller
         $capitulos = EstatutoCapitulo::ativos()->ordenados()->get();
         $documento = EstatutoDocumento::first();
 
-        return view('web.estatuto', compact('capitulos', 'documento'));
+        return view('web.estatuto.estatuto', compact('capitulos', 'documento'));
     }
 }

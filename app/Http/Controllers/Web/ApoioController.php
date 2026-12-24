@@ -11,7 +11,7 @@ class ApoioController extends Controller
 {
     public function index()
     {
-        return view('web.apoio', [
+        return view('web.servicos.apoio', [
             'assuntos' => PedidoApoio::ASSUNTOS,
         ]);
     }
@@ -20,7 +20,7 @@ class ApoioController extends Controller
     {
         // Campo-isca anti-robô: pessoas não veem, robôs preenchem.
         if ($request->filled('website')) {
-            return redirect()->route('apoio')->with('success', 'Pedido enviado!');
+            return redirect()->route('orientacao-e-apoio')->with('success', 'Pedido enviado!');
         }
 
         // Guarda só os dígitos do WhatsApp (vazio vira null).
@@ -45,7 +45,7 @@ class ApoioController extends Controller
 
         PedidoApoio::create($data);
 
-        return redirect()->route('apoio')
+        return redirect()->route('orientacao-e-apoio')
             ->with('success', 'Pedido enviado! A equipe responde por e-mail ou WhatsApp em mensagem.');
     }
 }

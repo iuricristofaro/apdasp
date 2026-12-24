@@ -1,87 +1,79 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Social › Seja voluntário</nav>
-    <h1>Seja voluntário</h1>
-    <p>Doe seu tempo e talento para fortalecer a comunidade.</p>
-</section>
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Social<span>›</span>Seja voluntário</div>
+        <h1>Seja voluntário</h1>
+        <p>Doe seu tempo e talento para fortalecer a comunidade.</p>
+    </div>
+</header>
 
-<section class="container py-5">
-    <div class="row g-5">
+<section class="secao">
+    <div class="container">
+        <div class="duas-colunas">
 
-        {{-- Como ajudar --}}
-        <div class="col-lg-5">
-            <h2>Como você pode ajudar</h2>
-            <ul class="vantagens list-unstyled">
-                <li>Apoio em eventos e campeonatos</li>
-                <li>Organização de ações sociais</li>
-                <li>Interpretação e ensino de Libras</li>
-                <li>Fotografia, vídeo e comunicação</li>
-                <li>Arrecadação e parcerias</li>
-            </ul>
-        </div>
+            {{-- Como ajudar --}}
+            <div>
+                <h2>Como você pode ajudar</h2>
+                <ul class="beneficios">
+                    <li>Apoio em eventos e campeonatos</li>
+                    <li>Organização de ações sociais</li>
+                    <li>Interpretação e ensino de Libras</li>
+                    <li>Fotografia, vídeo e comunicação</li>
+                    <li>Arrecadação e parcerias</li>
+                </ul>
+            </div>
 
-        {{-- Formulário --}}
-        <div class="col-lg-7">
-            @if (session('success'))
-                <div class="alert alert-success" role="alert">{{ session('success') }}</div>
-            @endif
-
-            <form action="{{ route('voluntario.store') }}" method="POST" novalidate>
+            {{-- Formulário --}}
+            <form class="form" action="{{ route('voluntario.store') }}" method="POST" novalidate>
                 @csrf
+
+                @if (session('success'))
+                    <div role="status" style="background:#e6f4ea;border:2px solid #1e7a3c;color:#14532d;border-radius:6px;padding:.9rem 1rem;font-weight:700">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
                 {{-- campo-isca anti-robô --}}
                 <div style="position:absolute;left:-9999px" aria-hidden="true">
                     <label>Não preencha <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                 </div>
 
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label for="nome" class="form-label fw-bold">Nome completo</label>
-                        <input type="text" id="nome" name="nome" value="{{ old('nome') }}"
-                               class="form-control @error('nome') is-invalid @enderror" autocomplete="name">
-                        @error('nome') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
+                <label>Nome completo
+                    <input type="text" name="nome" value="{{ old('nome') }}" autocomplete="name">
+                    @error('nome') <span role="alert" style="color:#b00020;font-weight:400;font-size:.9rem">{{ $message }}</span> @enderror
+                </label>
 
-                    <div class="col-md-6">
-                        <label for="email" class="form-label fw-bold">E-mail</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}"
-                               class="form-control @error('email') is-invalid @enderror" autocomplete="email">
-                        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="whatsapp" class="form-label fw-bold">WhatsApp (mensagem)</label>
+                <div class="linha">
+                    <label>E-mail
+                        <input type="email" name="email" value="{{ old('email') }}" autocomplete="email">
+                        @error('email') <span role="alert" style="color:#b00020;font-weight:400;font-size:.9rem">{{ $message }}</span> @enderror
+                    </label>
+                    <label>WhatsApp (mensagem)
                         <input type="tel" id="whatsapp" name="whatsapp" value="{{ old('whatsapp') }}"
-                               placeholder="(11) 99999-9999" inputmode="numeric"
-                               class="form-control @error('whatsapp') is-invalid @enderror" autocomplete="tel">
-                        @error('whatsapp') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    <div class="col-12">
-                        <label for="area_interesse" class="form-label fw-bold">Área de interesse</label>
-                        <select id="area_interesse" name="area_interesse"
-                                class="form-select @error('area_interesse') is-invalid @enderror">
-                            @foreach ($areas as $area)
-                                <option value="{{ $area }}" @selected(old('area_interesse') === $area)>{{ $area }}</option>
-                            @endforeach
-                        </select>
-                        @error('area_interesse') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    <div class="col-12">
-                        <label for="disponibilidade" class="form-label fw-bold">Disponibilidade</label>
-                        <textarea id="disponibilidade" name="disponibilidade" rows="4" placeholder="Dias e horários"
-                                  class="form-control @error('disponibilidade') is-invalid @enderror">{{ old('disponibilidade') }}</textarea>
-                        @error('disponibilidade') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary">Quero ser voluntário</button>
-                    </div>
+                               placeholder="(11) 99999-9999" inputmode="numeric" autocomplete="tel">
+                        @error('whatsapp') <span role="alert" style="color:#b00020;font-weight:400;font-size:.9rem">{{ $message }}</span> @enderror
+                    </label>
                 </div>
+
+                <label>Área de interesse
+                    <select name="area_interesse">
+                        @foreach ($areas as $area)
+                            <option value="{{ $area }}" @selected(old('area_interesse') === $area)>{{ $area }}</option>
+                        @endforeach
+                    </select>
+                    @error('area_interesse') <span role="alert" style="color:#b00020;font-weight:400;font-size:.9rem">{{ $message }}</span> @enderror
+                </label>
+
+                <label>Disponibilidade
+                    <textarea name="disponibilidade" rows="3" placeholder="Dias e horários">{{ old('disponibilidade') }}</textarea>
+                    @error('disponibilidade') <span role="alert" style="color:#b00020;font-weight:400;font-size:.9rem">{{ $message }}</span> @enderror
+                </label>
+
+                <button class="botao" type="submit">Quero ser voluntário</button>
             </form>
+
         </div>
     </div>
 </section>

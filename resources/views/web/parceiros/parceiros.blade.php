@@ -1,33 +1,42 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Social › Parceiros</nav>
-    <h1>Parceiros</h1>
-    <p>Empresas e instituições que apoiam o trabalho da APDASP.</p>
-</section>
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Social<span>›</span>Parceiros</div>
+        <h1>Parceiros</h1>
+        <p>Empresas e instituições que apoiam o trabalho da APDASP.</p>
+    </div>
+</header>
 
-<section class="container py-5">
-    <div class="parceiros-grid">
+<section class="secao">
+    <div class="container">
+
         @forelse ($parceiros as $parceiro)
-            @php $conteudo = $parceiro->logo_url
-                ? '<img src="' . e($parceiro->logo_url) . '" alt="' . e($parceiro->nome) . '">'
-                : '<span>' . e($parceiro->nome) . '</span>'; @endphp
+            @if ($loop->first) <div class="logos"> @endif
 
             @if ($parceiro->site)
-                <a href="{{ $parceiro->site }}" class="parceiro-card" target="_blank" rel="noopener"
-                   title="{{ $parceiro->nome }}">{!! $conteudo !!}</a>
+                <a href="{{ $parceiro->site }}" target="_blank" rel="noopener" title="{{ $parceiro->nome }}">
             @else
-                <div class="parceiro-card" title="{{ $parceiro->nome }}">{!! $conteudo !!}</div>
+                <a title="{{ $parceiro->nome }}">
             @endif
-        @empty
-            <p>Parceiros em atualização.</p>
-        @endforelse
-    </div>
+                @if ($parceiro->logo_url)
+                    <img src="{{ $parceiro->logo_url }}" alt="{{ $parceiro->nome }}">
+                @else
+                    <span>{{ $parceiro->nome }}</span>
+                @endif
+            </a>
 
-    <div class="cta">
-        <h3>Sua empresa pode apoiar a APDASP</h3>
-        <a href="{{ url('/contato') }}" class="btn">Seja um parceiro</a>
+            @if ($loop->last) </div> @endif
+        @empty
+            <p class="legenda">Parceiros em atualização.</p>
+        @endforelse
+
+        <div class="chamada">
+            <h2>Sua empresa pode apoiar a APDASP</h2>
+            <a class="botao" href="{{ \Illuminate\Support\Facades\Route::has('contato') ? route('contato') : url('/contato') }}">Seja um parceiro</a>
+        </div>
+
     </div>
 </section>
 @endsection

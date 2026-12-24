@@ -1,29 +1,25 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Multimídia › Vídeos em Libras</nav>
-    <h1>Vídeos em Libras</h1>
-    <p>Conteúdo em Libras, com legendas em português.</p>
-</section>
-
-<section class="container py-5">
-    <div class="videos-grid">
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Multimídia<span>›</span>Vídeos em Libras</div>
+        <h1>Vídeos em Libras</h1>
+        <p>Conteúdo em Libras, com legendas em português.</p>
+    </div>
+</header>
+<section class="secao">
+    <div class="container">
+    <!-- Para colocar um vídeo do YouTube dentro de .tela:
+            <iframe src="https://www.youtube.com/embed/ID_DO_VIDEO" title="Título do vídeo" allowfullscreen></iframe> -->
+    <div class="cartoes">
         @forelse ($videos as $video)
-            <article class="video-card">
-                <button type="button" class="video-thumb" data-embed="{{ $video->embed_url }}"
-                        aria-label="Reproduzir: {{ $video->titulo }}"
-                        style="background-image:url('{{ $video->miniatura }}')">
-                    <span class="video-play" aria-hidden="true">▶</span>
-                </button>
-                <h3>{{ $video->titulo }}</h3>
-                @if ($video->descricao)
-                    <p>{{ $video->descricao }}</p>
-                @endif
-            </article>
+            <article class="video"><div class="tela">Vídeo {{ $loop->iteration }}</div><h3>{{ $video->titulo }}</h3><p>{{ $video->descricao }}</p></article>
         @empty
-            <p>Vídeos em atualização.</p>
+            <p>Nenhum vídeo disponível.</p>
         @endforelse
+    </div>
+
     </div>
 </section>
 

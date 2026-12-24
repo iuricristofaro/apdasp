@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class QuemSomos extends Model
 {
-        protected $table = 'quem_somos';
+    protected $table = 'quem_somos';
 
     protected $fillable = [
         'titulo', 'subtitulo', 'titulo_secao', 'texto_fundacao', 'texto_atual',

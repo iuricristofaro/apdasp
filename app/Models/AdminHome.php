@@ -11,11 +11,18 @@ class AdminHome extends Model
     protected $table = 'admin_home';
 
     protected $fillable = [
-        'secao', 'titulo', 'descricao', 'link', 'imagem',
-        'data', 'hora', 'local', 'categoria', 'botao', 'botao2', 'link2', 'tema', 'forma', 'ordem', 'ativo',
-    ];
+    'secao', 'titulo', 'descricao', 'link', 'imagem',
+    'data', 'hora', 'local', 'categoria', 'botao', 'botao2', 'link2', 'tema', 'forma', 'ordem', 'ativo',
+    'mandante', 'placar', 'visitante', 'resultado',
+];
 
     protected $casts = ['data' => 'date', 'ativo' => 'boolean', 'forma' => 'boolean'];
+
+    /** Seções do módulo Esporte (páginas públicas /esporte/...). */
+    public const MODALIDADES = 'modalidades';
+    public const ATLETAS     = 'atletas';
+    public const CAMPEONATOS = 'campeonatos';
+    public const RESULTADOS  = 'resultados';
 
     /** Seções da Home e os campos que cada uma usa no formulário. */
     public const SECOES = [

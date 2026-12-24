@@ -16,14 +16,14 @@ class OficinasController extends Controller
             ->ordenados()
             ->get();
 
-        return view('web.oficinas', compact('oficinas'));
+        return view('web.servicos.oficinas', compact('oficinas'));
     }
 
     public function inscrever(Request $request, CursoOficina $oficina)
     {
         // Campo-isca anti-robô: pessoas não veem, robôs preenchem.
         if ($request->filled('website')) {
-            return redirect()->route('oficinas')->with('success', 'Inscrição enviada!');
+            return redirect()->route('cursos-e-oficinas')->with('success', 'Inscrição enviada!');
         }
 
         abort_unless($oficina->ativo, 404);
@@ -50,7 +50,7 @@ class OficinasController extends Controller
             $curso->loadCount('inscricoes');
 
             if (! $curso->aceita_inscricao) {
-                return redirect()->route('oficinas')
+                return redirect()->route('cursos-e-oficinas')
                     ->with('error', 'As inscrições para "' . $curso->titulo . '" estão encerradas ou as vagas esgotaram.');
             }
 
@@ -66,13 +66,13 @@ class OficinasController extends Controller
                 ->exists();
 
             if ($jaInscrito) {
-                return redirect()->route('oficinas')
+                return redirect()->route('cursos-e-oficinas')
                     ->with('success', 'Você já está inscrito em "' . $curso->titulo . '". A equipe entra em contato.');
             }
 
             $curso->inscricoes()->create($data);
 
-            return redirect()->route('oficinas')
+            return redirect()->route('cursos-e-oficinas')
                 ->with('success', 'Inscrição enviada em "' . $curso->titulo . '"! A equipe confirma por e-mail ou WhatsApp.');
         });
     }

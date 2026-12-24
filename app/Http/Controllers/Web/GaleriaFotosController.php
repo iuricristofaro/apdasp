@@ -21,7 +21,7 @@ class GaleriaFotosController extends Controller
             ->paginate(24)
             ->withQueryString();
 
-        return view('web.galeria-fotos', [
+        return view('web.galeria.galeria-fotos', [
             'fotos'      => $fotos,
             'categoria'  => $categoria,
             'categorias' => FotoGaleria::CATEGORIAS,

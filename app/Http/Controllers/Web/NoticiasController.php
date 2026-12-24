@@ -11,7 +11,7 @@ class NoticiasController extends Controller
     {
         $noticias = NoticiaSite::publicadas()->recentes()->paginate(9);
 
-        return view('web.noticias', compact('noticias'));
+        return view('web.noticias.noticias', compact('noticias'));
     }
 
     public function show(NoticiaSite $noticia)
@@ -25,6 +25,6 @@ class NoticiasController extends Controller
             ->limit(3)
             ->get();
 
-        return view('web.noticia', compact('noticia', 'outras'));
+        return view('web.noticias.noticia', compact('noticia', 'outras'));
     }
 }

@@ -1,64 +1,53 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Social › Cultura e lazer</nav>
-    <h1>Cultura e lazer</h1>
-    <p>Encontros, passeios, festas e atividades culturais da comunidade.</p>
-</section>
-
-<section class="container py-5">
-
-    {{-- Cartões fixos --}}
-    <div class="row g-3 mb-5">
-        <div class="col-md-4">
-            <article class="card-info card-azul">
-                <h3>Cultura</h3>
-                <p>Teatro, oficinas, rodas de conversa e atividades em Libras.</p>
-            </article>
-        </div>
-        <div class="col-md-4">
-            <article class="card-info card-amarelo">
-                <h3>Lazer</h3>
-                <p>Passeios, festas e confraternizações para sócios e famílias.</p>
-            </article>
-        </div>
-        <div class="col-md-4">
-            <article class="card-info card-azul">
-                <h3>Recreação</h3>
-                <p>Jogos e atividades para todas as idades.</p>
-            </article>
-        </div>
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Social<span>›</span>Cultura e lazer</div>
+        <h1>Cultura e lazer</h1>
+        <p>Encontros, passeios, festas e atividades culturais da comunidade.</p>
     </div>
+</header>
 
-    {{-- Próximas atividades --}}
-    <div class="secao-titulo d-flex justify-content-between align-items-end">
-        <h2 class="mb-0">Próximas atividades</h2>
-        @if ($todas)
-            <a href="{{ route('cultura') }}">Ver menos</a>
-        @else
-            <a href="{{ route('cultura', ['todas' => 1]) }}">Calendário completo</a>
-        @endif
-    </div>
+<section class="secao">
+    <div class="container">
 
-    <div class="atividades mt-3">
+        {{-- Cartões fixos --}}
+        <div class="grade-3">
+            <div class="caixa"><h3>Cultura</h3><p>Teatro, oficinas, rodas de conversa e atividades em Libras.</p></div>
+            <div class="caixa amarela"><h3>Lazer</h3><p>Passeios, festas e confraternizações para sócios e famílias.</p></div>
+            <div class="caixa"><h3>Recreação</h3><p>Jogos e atividades para todas as idades.</p></div>
+        </div>
+
+        {{-- Próximas atividades --}}
+        <div class="secao-cabeca">
+            <h2>Próximas atividades</h2>
+            @if ($todas)
+                <a href="{{ route('cultura-e-lazer') }}">Ver menos</a>
+            @else
+                <a href="{{ route('cultura-e-lazer', ['todas' => 1]) }}">Calendário completo</a>
+            @endif
+        </div>
+
         @forelse ($atividades as $atividade)
-            <article class="atividade {{ $atividade->cor_classe }}">
-                <div class="atividade-data">
-                    <strong>{{ $atividade->dia }}</strong>
-                    <span>{{ $atividade->mes_abrev }}</span>
+            @if ($loop->first) <ul class="eventos"> @endif
+            <li class="evento {{ mb_strtolower($atividade->categoria) === 'lazer' ? 'jogo' : '' }}">
+                <div class="evento-data">
+                    <b>{{ $atividade->dia }}</b><small>{{ $atividade->mes_abrev }}</small>
                 </div>
-                <div class="atividade-info">
+                <div>
                     <h3>{{ $atividade->titulo }}</h3>
                     @if ($atividade->detalhe)
                         <p>{{ $atividade->detalhe }}</p>
                     @endif
                 </div>
-                <span class="atividade-tag">{{ $atividade->categoria }}</span>
-            </article>
+                <span class="etiqueta">{{ $atividade->categoria }}</span>
+            </li>
+            @if ($loop->last) </ul> @endif
         @empty
-            <p>Nenhuma atividade programada no momento.</p>
+            <p class="legenda">Nenhuma atividade programada no momento.</p>
         @endforelse
+
     </div>
 </section>
 @endsection

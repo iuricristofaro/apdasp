@@ -1,37 +1,32 @@
 @extends('web.layouts.app')
 
 @section('content')
-<section class="page-header">
-    <nav><a href="{{ url('/') }}">Home</a> › Associação › Estatuto</nav>
-    <h1>Estatuto</h1>
-    <p>As regras que organizam a vida da associação.</p>
-</section>
+<header class="pagina-topo">
+    <div class="container">
+        <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Associação<span>›</span>Estatuto</div>
+        <h1>Estatuto</h1>
+        <p>As regras que organizam a vida da associação.</p>
+    </div>
+</header>
 
-<section class="container">
-    @if ($documento)
-        <a href="{{ $documento->url }}" class="btn btn-primary mb-4" target="_blank" download>
-            Baixar estatuto (PDF)
-        </a>
-    @endif
+<section class="secao">
+    <div class="container">
+        @if ($documento)
+            <p>
+                <a class="botao" href="{{ $documento->url }}" target="_blank" rel="noopener" download
+                   style="background:var(--azul);border-color:var(--azul);color:#fff">Baixar estatuto (PDF)</a>
+            </p>
+        @endif
 
-    <div class="accordion" id="estatutoAcordeao">
         @forelse ($capitulos as $capitulo)
-            <div class="accordion-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#cap-{{ $capitulo->id }}"
-                            aria-expanded="{{ $loop->first ? 'true' : 'false' }}">
-                        {{ $capitulo->titulo }}
-                    </button>
-                </h2>
-                <div id="cap-{{ $capitulo->id }}"
-                     class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}"
-                     data-bs-parent="#estatutoAcordeao">
-                    <div class="accordion-body">{!! nl2br(e($capitulo->texto)) !!}</div>
-                </div>
-            </div>
+            @if ($loop->first) <div class="sanfona"> @endif
+            <details @if ($loop->first) open @endif>
+                <summary>{{ $capitulo->titulo }}</summary>
+                <div class="corpo"><p>{!! nl2br(e($capitulo->texto)) !!}</p></div>
+            </details>
+            @if ($loop->last) </div> @endif
         @empty
-            <p>Estatuto em atualização.</p>
+            <p class="legenda">Estatuto em atualização.</p>
         @endforelse
     </div>
 </section>

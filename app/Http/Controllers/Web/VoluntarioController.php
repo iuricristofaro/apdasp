@@ -11,7 +11,7 @@ class VoluntarioController extends Controller
 {
     public function index()
     {
-        return view('web.voluntario', [
+        return view('web.voluntario.voluntario', [
             'areas' => Voluntario::AREAS,
         ]);
     }
@@ -20,7 +20,7 @@ class VoluntarioController extends Controller
     {
         // Campo-isca anti-robô: pessoas não veem, robôs preenchem.
         if ($request->filled('website')) {
-            return redirect()->route('voluntario')
+            return redirect()->route('seja-voluntario')
                 ->with('success', 'Cadastro enviado!');
         }
 
@@ -43,7 +43,7 @@ class VoluntarioController extends Controller
 
         Voluntario::create($data);
 
-        return redirect()->route('voluntario')
+        return redirect()->route('seja-voluntario')
             ->with('success', 'Cadastro enviado! Obrigado por querer ajudar, entraremos em contato.');
     }
 }

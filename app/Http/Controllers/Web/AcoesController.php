@@ -11,6 +11,6 @@ class AcoesController extends Controller
     {
         $acoes = AcaoSocial::ativas()->ordenadas()->get();
 
-        return view('web.acoes', compact('acoes'));
+        return view('web.acoes.acoes', compact('acoes'));
     }
 }

@@ -300,38 +300,38 @@ Route::get('atletas', [EsporteController::class, 'atletas'])->name('atletas');
 Route::get('campeonatos', [EsporteController::class, 'campeonatos'])->name('campeonatos');
 Route::get('resultados', [EsporteController::class, 'resultados'])->name('resultados');
 
-Route::get('/seja-voluntario', [VoluntarioController::class, 'index'])->name('voluntario');
+Route::get('/seja-voluntario', [VoluntarioController::class, 'index'])->name('seja-voluntario');
 Route::post('/seja-voluntario', [VoluntarioController::class, 'store'])
     ->middleware('throttle:5,1')            // no máximo 5 envios por minuto por IP
     ->name('voluntario.store');
 
 Route::get('/parceiros', [ParceirosController::class, 'index'])->name('parceiros');
-Route::get('/cultura-e-lazer', [CulturaController::class, 'index'])->name('cultura');
-Route::get('/acoes-sociais', [AcoesController::class, 'index'])->name('acoes');
-Route::get('/videos-em-libras', [VideoController::class, 'index'])->name('videos');
+Route::get('/cultura-e-lazer', [CulturaController::class, 'index'])->name('cultura-e-lazer');
+Route::get('/acoes-sociais', [AcoesController::class, 'index'])->name('acoes-sociais');
+Route::get('/videos-em-libras', [VideoController::class, 'index'])->name('videos-em-libras');
 Route::get('/imprensa', [ImprensaController::class, 'index'])->name('imprensa');
-Route::get('/galeria-de-fotos', [GaleriaFotosController::class, 'index'])->name('galeria-fotos');
+Route::get('/galeria-de-fotos', [GaleriaFotosController::class, 'index'])->name('galeria-de-fotos');
 Route::get('/noticias', [NoticiasController::class, 'index'])->name('noticias');
 Route::get('/noticias/{noticia:slug}', [NoticiasController::class, 'show'])->name('noticias.show');
-Route::get('/orientacao-e-apoio', [ApoioController::class, 'index'])->name('apoio');
-Route::post('/orientacao-e-apoio', [ApoioController::class, 'store'])->middleware('throttle:5,1')->name('apoio.store');
-Route::get('/cursos-e-oficinas', [OficinasController::class, 'index'])->name('oficinas');
+Route::get('/orientacao-e-apoio', [ApoioController::class, 'index'])->name('orientacao-e-apoio');
+Route::post('/orientacao-e-apoio', [ApoioController::class, 'store'])->middleware('throttle:5,1')->name('orientacao-e-apoio.store');
+Route::get('/cursos-e-oficinas', [OficinasController::class, 'index'])->name('cursos-e-oficinas');
 Route::post('/cursos-e-oficinas/{oficina}/inscricao', [OficinasController::class, 'inscrever'])
         ->middleware('throttle:5,1')
-        ->name('oficinas.inscrever');
-Route::get('/carteirinha-de-associado', [CarteirinhaController::class, 'index'])->name('carteirinha');
+        ->name('cursos-e-oficinas.inscrever');
+Route::get('/carteirinha-de-associado', [CarteirinhaController::class, 'index'])->name('carteirinha-de-associado');
 Route::post('/carteirinha-de-associado', [CarteirinhaController::class, 'store'])
     ->middleware('throttle:5,1')
-    ->name('carteirinha.store');
-Route::get('/interprete-de-libras', [InterpreteController::class, 'index'])->name('interprete');
+    ->name('carteirinha-de-associado.store');
+Route::get('/interprete-de-libras', [InterpreteController::class, 'index'])->name('interprete-de-libras');
 Route::post('/interprete-de-libras', [InterpreteController::class, 'store'])
         ->middleware('throttle:5,1')
-        ->name('interprete.store');
-Route::get('/futebol/tabela-de-classificacao', [TabelaController::class, 'index'])->name('tabela');
+        ->name('interprete-de-libras.store');
+Route::get('/futebol/tabela-de-classificacao', [TabelaController::class, 'index'])->name('tabela-de-classificacao');
 Route::get('/futebol/elenco', [ElencoController::class, 'index'])->name('elenco');
-Route::get('/futebol/jogos-e-resultados', [JogosController::class, 'index'])->name('jogos');
+Route::get('/futebol/jogos-e-resultados', [JogosController::class, 'index'])->name('jogos-e-resultados');
 Route::get('/futebol/categorias', [CategoriasController::class, 'index'])->name('categorias');
-Route::get('/futebol/fotos-e-videos', [FotosVideosController::class, 'index'])->name('futebol.midias');
-Route::get('/calendario-de-eventos', [CalendarioEventosController::class, 'index'])->name('eventos.calendario');
+Route::get('/futebol/fotos-e-videos', [FotosVideosController::class, 'index'])->name('fotos-e-videos');
+Route::get('/calendario-de-eventos', [CalendarioEventosController::class, 'index'])->name('calendario-de-eventos');
 Route::get('/fale-conosco', [ContatoController::class, 'index'])->name('contato');
 Route::post('/fale-conosco', [ContatoController::class, 'store'])->name('contato.store')->middleware('throttle:5,1');

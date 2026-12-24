@@ -11,7 +11,7 @@ class CarteirinhaController extends Controller
 {
     public function index()
     {
-        return view('web.carteirinha', [
+        return view('web.servicos.carteirinha', [
             'tipos' => PedidoCarteirinha::TIPOS,
         ]);
     }
@@ -20,7 +20,7 @@ class CarteirinhaController extends Controller
     {
         // Campo-isca anti-robô: pessoas não veem, robôs preenchem.
         if ($request->filled('website')) {
-            return redirect()->route('carteirinha')->with('success', 'Pedido enviado!');
+            return redirect()->route('carteirinha-de-associado')->with('success', 'Pedido enviado!');
         }
 
         // Guarda só os dígitos do WhatsApp (vazio vira null).
@@ -51,7 +51,7 @@ class CarteirinhaController extends Controller
 
         PedidoCarteirinha::create($data);
 
-        return redirect()->route('carteirinha')
+        return redirect()->route('carteirinha-de-associado')
             ->with('success', 'Pedido enviado! A equipe confere sua situação e responde por e-mail ou WhatsApp em mensagem.');
     }
 }

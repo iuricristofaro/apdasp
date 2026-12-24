@@ -10,7 +10,7 @@ class InterpreteController extends Controller
 {
     public function index()
     {
-        return view('web.interprete', [
+        return view('web.servicos.interprete', [
             'dataMinima' => now()->addDays(PedidoInterprete::ANTECEDENCIA_MINIMA_DIAS)->toDateString(),
         ]);
     }
@@ -19,7 +19,7 @@ class InterpreteController extends Controller
     {
         // Campo-isca anti-robô: pessoas não veem, robôs preenchem.
         if ($request->filled('website')) {
-            return redirect()->route('interprete')->with('success', 'Pedido enviado!');
+            return redirect()->route('interprete-de-libras')->with('success', 'Pedido enviado!');
         }
 
         // Guarda só os dígitos do WhatsApp (vazio vira null).
@@ -48,7 +48,7 @@ class InterpreteController extends Controller
 
         PedidoInterprete::create($data);
 
-        return redirect()->route('interprete')
+        return redirect()->route('interprete-de-libras')
             ->with('success', 'Pedido enviado! A equipe confirma por e-mail ou WhatsApp em mensagem.');
     }
 }

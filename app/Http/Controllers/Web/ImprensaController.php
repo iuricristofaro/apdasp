@@ -13,6 +13,6 @@ class ImprensaController extends Controller
         $materias = ImprensaMateria::ativas()->recentes()->get();
         $config   = ImprensaConfig::atual();
 
-        return view('web.imprensa', compact('materias', 'config'));
+        return view('web.imprensa.imprensa', compact('materias', 'config'));
     }
 }
