@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Jeremykenedy\LaravelToast\Facades\Toast;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller implements HasMiddleware
 {
@@ -60,6 +61,7 @@ class UserController extends Controller implements HasMiddleware
             'image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'roles'    => ['nullable', 'array'],
             'roles.*'  => ['exists:roles,id'],
+            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
         ]);
 
         $roles = $data['roles'] ?? [];
@@ -128,6 +130,7 @@ class UserController extends Controller implements HasMiddleware
             'image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'roles'    => ['nullable', 'array'],
             'roles.*'  => ['exists:roles,id'],
+            'password' => ['nullable', 'confirmed', Password::min(10)->letters()->numbers()],
         ]);
 
         $roles = $data['roles'] ?? [];

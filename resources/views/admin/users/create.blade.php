@@ -32,6 +32,24 @@
                         <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
+                @php $editando = isset($user) && $user->exists; @endphp
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label">Senha @if ($editando)<small class="text-muted">(deixe em branco para não mudar)</small>@endif</label>
+                        <input type="password" name="password" id="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            placeholder="Mínimo de 10 caracteres" autocomplete="new-password"
+                            minlength="10" @unless ($editando) required @endunless>
+                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="password_confirmation" class="form-label">Confirmar senha</label>
+                        <input type="password" name="password_confirmation" id="password_confirmation"
+                            class="form-control" placeholder="Repita a senha" autocomplete="new-password"
+                            minlength="10" @unless ($editando) required @endunless>
+                    </div>
+                </div>
                 <div class="mb-3">
                     <label for="image" class="form-label">Foto</label>
                     <input type="file" class="form-control" name="image" id="image" placeholder="Foto" value="{{ old('image', $user->image ?? '') }}">
