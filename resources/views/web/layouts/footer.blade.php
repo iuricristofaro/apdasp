@@ -23,7 +23,7 @@
         </ul>
       </div>
     </div>
-    <div class="rodape-fim">© <span id="ano">2026</span> APDASP. Todos os direitos reservados.</div>
+    <div class="rodape-fim">© <span id="ano">2026</span> APDASP. Desenvolvido por Iuri Cristofaro. Todos os direitos reservados.</div>
   </footer>
   <script src="{{ asset('assets/web/js/site.js') }}"></script>
   @stack('scripts')
