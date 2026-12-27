@@ -9,9 +9,8 @@
         </a>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+
+    <x-alert :message='session("msg")' :status='session("status")' />
 
     <div class="card">
         <div class="table-responsive">

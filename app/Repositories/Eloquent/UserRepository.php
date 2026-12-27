@@ -1,10 +1,12 @@
 <?php
 
 namespace App\Repositories\Eloquent;
-    
+
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\AbstractRepository;
 use App\Models\User;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserRepository extends AbstractRepository implements UserRepositoryInterface
@@ -13,44 +15,40 @@ class UserRepository extends AbstractRepository implements UserRepositoryInterfa
 
     public function create(array $data): bool
     {
+        $roles = Arr::get($data, 'roles', []);
+        $data  = Arr::except($data, ['roles']);
+
         $data['password'] = Hash::make($data['password']);
-        $model = $this->model->create($data);
-        if(isset($data['roles']) && count($data['roles'])){
-          foreach ($data['roles'] as $key => $value) {
-             $model->roles()->attach($value);
-          }
-        }
-        return (bool) $model;
+
+        return DB::transaction(function () use ($data, $roles) {
+            $model = $this->model->create($data);
+            $model->roles()->sync($roles);
+
+            return (bool) $model;
+        });
     }
 
     public function update($id, array $data): bool
     {
         $model = $this->model::find($id);
 
-        if (!$model) {
+        if (! $model) {
             return false;
         }
 
-        if (!empty($data['password'])) {
+        $roles = Arr::get($data, 'roles', []);
+        $data  = Arr::except($data, ['roles']);
+
+        if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
         }
 
-        $roles = $model->roles;
-        if(count($roles)){
-        foreach ($roles as $key => $value) {
-            $model->roles()->detach($value->id);
-        }
-        }
+        return DB::transaction(function () use ($model, $data, $roles) {
+            $model->roles()->sync($roles);
 
-        if(isset($data['roles']) && count($data['roles'])){
-        foreach ($data['roles'] as $key => $value) {
-            $model->roles()->attach($value);
-        }
-        }
-
-        return $model->update($data);
+            return (bool) $model->update($data);
+        });
     }
-
 }

@@ -5,21 +5,33 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\FutebolCategoria;
 use Illuminate\Http\Request;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminCategoriasController extends Controller
 {
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'categorias', 'titulo' => 'Categorias']
+        ];
+
         $categorias = FutebolCategoria::ordenados()->get();
 
-        return view('admin.futebol.categorias.index', compact('categorias'));
+        return view('admin.futebol.categorias.index', compact('categorias','caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'categorias', 'titulo' => 'Categorias'],
+            ['url' => 'categorias', 'titulo' => 'Novo Categorias'],
+        ];
+
         $categoria = new FutebolCategoria(['ativo' => true, 'ordem' => 0]);
 
-        return view('admin.futebol.categorias.create', compact('categoria'));
+        return view('admin.futebol.categorias.create', compact('categoria','caminhos'));
     }
 
     public function store(Request $request)
@@ -32,7 +44,13 @@ class AdminCategoriasController extends Controller
 
     public function edit(FutebolCategoria $categoria)
     {
-        return view('admin.futebol.categorias.edit', compact('categoria'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'categorias', 'titulo' => 'Categorias'],
+            ['url' => 'categorias', 'titulo' => 'Editar Categorias'],
+        ];
+
+        return view('admin.futebol.categorias.edit', compact('categoria','caminhos'));
     }
 
     public function update(Request $request, FutebolCategoria $categoria)

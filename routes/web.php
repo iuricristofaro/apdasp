@@ -68,6 +68,10 @@ use App\Http\Controllers\Web\{
     FotosVideosController,
     CalendarioEventosController,
     ContatoController,
+    ModalidadesController,
+    AtletasController,
+    CampeonatosController,
+    ResultadosController,
 };
 
 
@@ -153,11 +157,6 @@ Route::middleware('auth', 'verified')->prefix('admin')->group(function () {
         ->except('show')
         ->parameters(['transparencia' => 'documento'])
         ->names('admin.transparencia');
-
-        Route::resource('modalidades', AdminModalidadesController::class)->except('show');
-        Route::resource('atletas', AdminAtletasController::class)->except('show');
-        Route::resource('campeonatos', AdminCampeonatosController::class)->except('show');
-        Route::resource('resultados', AdminResultadosController::class)->except('show');
 
         Route::resource('social/parceiros', AdminSocialController::class)
         ->except('show')
@@ -264,6 +263,26 @@ Route::middleware('auth', 'verified')->prefix('admin')->group(function () {
         ->parameters(['mensagens' => 'mensagem'])
         ->names('admin.contato.mensagens');
 
+        Route::resource('modalidades', AdminModalidadesController::class)
+        ->except('show')
+        ->parameters(['modalidades' => 'modalidade'])
+        ->names('admin.esporte.modalidades');
+
+        Route::resource('esporte/atletas', AdminAtletasController::class)
+        ->except('show')
+        ->parameters(['atletas' => 'atleta'])
+        ->names('admin.esporte.atletas');
+
+        Route::resource('esporte/campeonatos', AdminCampeonatosController::class)
+        ->except('show')
+        ->parameters(['campeonatos' => 'campeonato'])
+        ->names('admin.esporte.campeonatos');
+
+        Route::resource('esporte/resultados', AdminResultadosController::class)
+        ->except('show')
+        ->parameters(['resultados' => 'resultado'])
+        ->names('admin.esporte.resultados');
+
         /** Users */
         Route::resource('users', UserController::class);
 
@@ -295,10 +314,10 @@ Route::get('/associe-se', [AssocieSeController::class, 'index'])->name('associe-
 Route::post('/associe-se', [AssocieSeController::class, 'store'])
     ->middleware('throttle:5,1')            // no máximo 5 envios por minuto por IP
     ->name('associe-se.store');
-Route::get('modalidades', [EsporteController::class, 'modalidades'])->name('modalidades');
-Route::get('atletas', [EsporteController::class, 'atletas'])->name('atletas');
-Route::get('campeonatos', [EsporteController::class, 'campeonatos'])->name('campeonatos');
-Route::get('resultados', [EsporteController::class, 'resultados'])->name('resultados');
+Route::get('modalidades', [ModalidadesController::class, 'index'])->name('modalidades');
+Route::get('atletas', [AtletasController::class, 'index'])->name('atletas');
+Route::get('campeonatos', [CampeonatosController::class, 'index'])->name('campeonatos');
+Route::get('resultados', [ResultadosController::class, 'index'])->name('resultados');
 
 Route::get('/seja-voluntario', [VoluntarioController::class, 'index'])->name('seja-voluntario');
 Route::post('/seja-voluntario', [VoluntarioController::class, 'store'])

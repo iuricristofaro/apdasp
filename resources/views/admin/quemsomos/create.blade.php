@@ -6,7 +6,7 @@
 
     <form action="{{ route('admin.quemsomos.store') }}" method="POST">
         @csrf
-        @include('admin.quem-somos._form')
+        @include('admin.quemsomos._form')
 
         <button type="submit" class="btn btn-primary">Salvar</button>
         <a href="{{ route('admin.quemsomos.index') }}" class="btn btn-outline-secondary">Voltar</a>

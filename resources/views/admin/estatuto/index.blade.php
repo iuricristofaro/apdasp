@@ -14,9 +14,7 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+    <x-alert :message='session("msg")' :status='session("status")' />
 
     <div class="alert alert-light border d-flex justify-content-between align-items-center">
         @if ($documento)

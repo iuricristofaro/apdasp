@@ -1,61 +1,61 @@
 @extends('admin.layouts.app')
 
 @section('content')
+<div class="col-md-12">
+    <div class="card card-outline mb-4">
+        <div class="card-header">
+            <h3 class="card-title">{{ $pageTitle ?? 'Página' }}</h3>
+        </div>
 
-@include('admin.layouts._caminho')
+        <x-alert :message='session("msg")' :status='session("status")' />
 
-<div class="w-full h-screen overflow-x-hidden border-t flex flex-col">
-    <main class="w-full flex-grow p-6">
-        <h1 class="w-full text-3xl text-black pb-6">Novo</h1>
-
-        <div class="flex flex-wrap">
-             @if ($errors->any())
-                <div class="font-regular relative block w-full rounded-lg bg-green-500 p-4 text-base leading-5 text-white opacity-100 hide-msg" style="margin-bottom: 10px; padding: 5px; border-radius: 5px;">
-                    <ul class="errors">
-                        @foreach ($errors->all() as $error)
-                            <li class="error">{{ $error }}</li>
-                        @endforeach
-                    </ul>
+        <x-form :action="route('users.store')" method="POST" enctype="multipart/form-data">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Nome Completo</label>
+                    <input type="text" name="name" id="name" class="form-control" placeholder="Nome Completo" value="{{ old('name', $user->name ?? '') }}">
+                    @error('name')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
-            @endif
-
-            @if(Session()->exists('message') )
-                <div class="font-regular relative block w-full rounded-lg bg-green-500 p-4 text-base leading-5 text-white opacity-100 hide-msg" style="float: left; width: 100%; height: 40px; padding: 10px; margin: 10px 0px;">
-                    {!! Session::get('message') !!}
+                <div class="mb-3">
+                    <label for="cpf" class="form-label">CPF</label>
+                    <input type="text" name="cpf" id="cpf" class="form-control" placeholder="CPF" value="{{ old('cpf', $user->cpf ?? '') }}">
+                    @error('cpf')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
-            @endif
-            <div class="w-full lg:w-2/2 my-6 pr-0 lg:pr-2">
-                <p class="text-xl pb-6 flex items-center">
-                    <i class="fa fa-newspaper mr-3"></i> Criar
-                </p>
-                <div class="leading-loose">
-                    <form class="p-10 bg-white rounded shadow-xl" action="{{ route('users.store') }}" method="post" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mt-2">
-                            <label class="block text-sm text-gray-600" for="">Nome Completo</label>
-                            <input type="text" class="w-full px-5  py-4 text-gray-700 bg-gray-200 rounded" id="name" name="name" required="" placeholder="Nome Completo" value="{{ old('name') }}">
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-Mail</label>
+                    <input type="email" class="form-control" name="email" id="email" placeholder="E-Mail" value="{{ old('email', $user->email ?? '') }}">
+                    @error('email')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="mb-3">
+                    <label for="image" class="form-label">Foto</label>
+                    <input type="file" class="form-control" name="image" id="image" placeholder="Foto" value="{{ old('image', $user->image ?? '') }}">
+                    @error('image')
+                        <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Perfis</label>
+                    @foreach ($roles as $role)
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="roles[]" id="role-{{ $role->id }}"
+                                value="{{ $role->id }}" @checked(in_array($role->id, old('roles', $userRoles ?? [])))>
+                            <label class="form-check-label" for="role-{{ $role->id }}">{{ $role->name }}</label>
                         </div>
-                        <div class="mt-2">
-                            <label class="block text-sm text-gray-600" for="">CPF</label>
-                            <input class="w-full px-5 py-4 text-gray-700 bg-gray-200 rounded" id="document" name="document" type="text" required="" placeholder="CPF" value="{{ old('document') }}">
-                        </div>
-                        <div class="mt-2">
-                            <label class="block text-sm text-gray-600" for="">E-Mail</label>
-                            <input class="w-full px-5  py-4 text-gray-700 bg-gray-200 rounded" id="email" name="email" type="email" required="" placeholder="E-mail">
-                        </div>
-                        <div class="mt-2">
-                            <label class="block text-sm text-gray-600" for="">Fotos</label>
-                            <input type="file" name="cover">
-                        </div>
-                        <div class="mt-6">
-                            <button class="px-4 py-1 text-white font-light tracking-wider bg-gray-900 rounded" type="submit">Salvar Alterações</button>
-                        </div>
-                    </form>
+                    @endforeach
+                    @error('roles') <span class="text-danger">{{ $message }}</span> @enderror
                 </div>
             </div>
-        </div>
-    </main>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary float-end">Atualizar</button>
+            </div>
+        </x-form>
+    </div>
 </div>
-
 
 @endsection

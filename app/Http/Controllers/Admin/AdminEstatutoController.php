@@ -7,6 +7,7 @@ use App\Models\EstatutoCapitulo;
 use App\Models\EstatutoDocumento;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminEstatutoController extends Controller
 {
@@ -14,58 +15,80 @@ class AdminEstatutoController extends Controller
 
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'estatuto', 'titulo' => 'Estatuto'],
+        ];
+
         $capitulos = EstatutoCapitulo::ordenados()->paginate(15);
         $documento = EstatutoDocumento::first();
 
-        return view('admin.estatuto.index', compact('capitulos', 'documento'));
+        return view('admin.estatuto.index', compact('capitulos', 'documento', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'estatuto', 'titulo' => 'Estatuto'],
+            ['url' => 'create', 'titulo' => 'Novo capítulo'],
+        ];
+        
         $capitulo = new EstatutoCapitulo([
             'ordem' => (EstatutoCapitulo::max('ordem') ?? 0) + 1,
             'ativo' => true,
         ]);
 
-        return view('admin.estatuto.create', compact('capitulo'));
+        return view('admin.estatuto.create', compact('capitulo', 'caminhos'));
     }
 
     public function store(Request $request)
     {
         EstatutoCapitulo::create($this->validar($request));
 
-        return redirect()->route('admin.estatuto.index')
-            ->with('success', 'Capítulo cadastrado.');
+        Toast::success('Capítulo cadastrado com sucesso!');
+        return redirect()->route('admin.estatuto.index');
     }
 
     public function edit(EstatutoCapitulo $capitulo)
     {
-        return view('admin.estatuto.edit', compact('capitulo'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'estatuto', 'titulo' => 'Estatuto'],
+            ['url' => 'edit', 'titulo' => 'Editar capítulo'],
+        ];
+
+        return view('admin.estatuto.edit', compact('capitulo', 'caminhos'));
     }
 
     public function update(Request $request, EstatutoCapitulo $capitulo)
     {
         $capitulo->update($this->validar($request));
 
-        return redirect()->route('admin.estatuto.index')
-            ->with('success', 'Capítulo atualizado.');
+        Toast::success('Capítulo atualizado com sucesso!');
+        return redirect()->route('admin.estatuto.index');
     }
 
     public function destroy(EstatutoCapitulo $capitulo)
     {
         $capitulo->delete();
 
-        return redirect()->route('admin.estatuto.index')
-            ->with('success', 'Capítulo apagado.');
+        Toast::success('Capítulo apagado com sucesso!');
+        return redirect()->route('admin.estatuto.index');
     }
 
     /* ---------- PDF do estatuto ---------- */
 
     public function pdf()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'estatuto', 'titulo' => 'Estatuto'],
+            ['url' => 'pdf', 'titulo' => 'PDF do estatuto'],
+        ];
         $documento = EstatutoDocumento::first();
 
-        return view('admin.estatuto.pdf', compact('documento'));
+        return view('admin.estatuto.pdf', compact('documento', 'caminhos'));
     }
 
     public function pdfUpdate(Request $request)
@@ -90,8 +113,8 @@ class AdminEstatutoController extends Controller
         $documento->nome_original = $arquivo->getClientOriginalName();
         $documento->save();
 
-        return redirect()->route('admin.estatuto.pdf')
-            ->with('success', 'PDF do estatuto atualizado.');
+        Toast::success('PDF do estatuto atualizado com sucesso!');
+        return redirect()->route('admin.estatuto.pdf');
     }
 
     public function pdfDestroy()
@@ -101,8 +124,8 @@ class AdminEstatutoController extends Controller
             $documento->delete();
         }
 
-        return redirect()->route('admin.estatuto.pdf')
-            ->with('success', 'PDF removido.');
+        Toast::success('PDF removido com sucesso!');
+        return redirect()->route('admin.estatuto.pdf');
     }
 
     private function validar(Request $request): array

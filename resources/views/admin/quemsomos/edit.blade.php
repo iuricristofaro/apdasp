@@ -7,7 +7,7 @@
     <form action="{{ route('admin.quemsomos.update', $pagina) }}" method="POST">
         @csrf
         @method('PUT')
-        @include('admin.quem-somos._form')
+        @include('admin.quemsomos._form')
 
         <button type="submit" class="btn btn-primary">Atualizar</button>
         <a href="{{ route('admin.quemsomos.index') }}" class="btn btn-outline-secondary">Voltar</a>

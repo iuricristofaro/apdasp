@@ -7,11 +7,17 @@ use App\Models\TransparenciaDocumento;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminTransparenciaController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'transparencia', 'titulo' => 'Transparência']
+        ];
+
         $documentos = TransparenciaDocumento::query()
             ->when($request->filled('busca'), fn ($q) =>
                 $q->where('titulo', 'like', '%' . $request->busca . '%'))
@@ -24,14 +30,19 @@ class AdminTransparenciaController extends Controller
         $anos = TransparenciaDocumento::query()
             ->select('ano')->distinct()->orderByDesc('ano')->pluck('ano');
 
-        return view('admin.transparencia.index', compact('documentos', 'anos'));
+        return view('admin.transparencia.index', compact('documentos', 'anos', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'transparencia', 'titulo' => 'Transparência'],
+            ['url' => 'create', 'titulo' => 'Novo documento'],
+        ];
         $documento = new TransparenciaDocumento(['ano' => date('Y'), 'ativo' => true]);
 
-        return view('admin.transparencia.create', compact('documento'));
+        return view('admin.transparencia.create', compact('documento', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -43,14 +54,19 @@ class AdminTransparenciaController extends Controller
         $data['nome_original'] = $arquivo->getClientOriginalName();
 
         TransparenciaDocumento::create($data);
-
-        return redirect()->route('admin.transparencia.index')
-            ->with('success', 'Documento cadastrado.');
+        Toast::success('Documento cadastrado com sucesso!');
+        return redirect()->route('admin.transparencia.index');
     }
 
     public function edit(TransparenciaDocumento $documento)
     {
-        return view('admin.transparencia.edit', compact('documento'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'transparencia', 'titulo' => 'Transparência'],
+            ['url' => "transparencia/{$documento->id}/edit", 'titulo' => 'Editar documento'],
+        ];
+
+        return view('admin.transparencia.edit', compact('documento', 'caminhos'));
     }
 
     public function update(Request $request, TransparenciaDocumento $documento)
@@ -68,9 +84,8 @@ class AdminTransparenciaController extends Controller
         }
 
         $documento->update($data);
-
-        return redirect()->route('admin.transparencia.index')
-            ->with('success', 'Documento atualizado.');
+        Toast::success('Documento atualizado com sucesso!');
+        return redirect()->route('admin.transparencia.index');
     }
 
     public function destroy(TransparenciaDocumento $documento)
@@ -78,8 +93,8 @@ class AdminTransparenciaController extends Controller
         Storage::disk('public')->delete($documento->arquivo);
         $documento->delete();
 
-        return redirect()->route('admin.transparencia.index')
-            ->with('success', 'Documento apagado.');
+        Toast::success('Documento apagado com sucesso!');
+        return redirect()->route('admin.transparencia.index');
     }
 
     private function validar(Request $request, bool $arquivoObrigatorio): array

@@ -12,6 +12,11 @@ class AdminCarteirinhaController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'carteirinha de associado', 'titulo' => 'Carteirinha de associado']
+        ];
+
         $pedidos = PedidoCarteirinha::query()
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('tipo'), fn ($q) => $q->where('tipo', $request->tipo))
@@ -27,15 +32,21 @@ class AdminCarteirinhaController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.servicos.carteirinha.index', compact('pedidos'));
+        return view('admin.servicos.carteirinha.index', compact('pedidos', 'caminhos'));
     }
 
     // Para registrar um pedido feito na sede, por telefone ou WhatsApp.
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'carteirinha de associado', 'titulo' => 'Carteirinha de associado'],
+            ['url' => 'create', 'titulo' => 'Novo Carteirinha de associado'],
+        ];
+
         $pedido = new PedidoCarteirinha(['status' => 'pendente', 'tipo' => 'Primeira via']);
 
-        return view('admin.servicos.carteirinha.create', compact('pedido'));
+        return view('admin.servicos.carteirinha.create', compact('pedido', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -56,7 +67,13 @@ class AdminCarteirinhaController extends Controller
 
     public function edit(PedidoCarteirinha $pedido)
     {
-        return view('admin.servicos.carteirinha.edit', compact('pedido'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'carteirinha de associado', 'titulo' => 'Carteirinha de associado'],
+            ['url' => 'create', 'titulo' => 'edit Carteirinha de associado'],
+        ];
+
+        return view('admin.servicos.carteirinha.edit', compact('pedido', 'caminhos'));
     }
 
     public function update(Request $request, PedidoCarteirinha $pedido)

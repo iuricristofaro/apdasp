@@ -10,8 +10,16 @@ class QuemSomos extends Model
 
     protected $fillable = [
         'titulo', 'subtitulo', 'titulo_secao', 'texto_fundacao', 'texto_atual',
-        'missao', 'visao', 'valores', 'cta_titulo', 'cta_botao', 'cta_url',
+        'missao', 'visao', 'valores', 'cta_titulo', 'cta_botao', 'cta_url', 'ativo'
     ];
+
+    protected $casts = ['ativo' => 'boolean'];
+
+    // A página exibida no site: a ativa mais recente.
+    public static function publicada(): ?self
+    {
+        return static::where('ativo', true)->latest('updated_at')->first();
+    }
 
     // Sempre devolve o único registro; cria com os textos atuais se não existir.
     public static function atual(): self

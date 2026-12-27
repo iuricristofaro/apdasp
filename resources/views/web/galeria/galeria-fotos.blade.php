@@ -1,6 +1,28 @@
 @extends('web.layouts.app')
 
 @section('content')
+<style>
+.lightbox { position: fixed; inset: 0; margin: auto; border: 0; padding: 0;
+            background: #0b1f3f; color: #fff; border-radius: 10px;
+            width: fit-content; max-width: 94vw; max-height: 94vh; overflow: hidden; }
+.lightbox::backdrop { background: rgba(0,0,0,.85); }
+.lightbox img { display: block; max-width: 94vw; max-height: 80vh; width: auto; height: auto; object-fit: contain; margin: 0 auto; }
+.lightbox-legenda { margin: 0; padding: .7rem 1rem; text-align: center; font-size: .95rem; }
+.lightbox-legenda:empty { display: none; }
+.lightbox-fechar { all: unset; cursor: pointer; position: absolute; top: .5rem; right: .5rem; z-index: 1;
+                    width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center;
+                    font-size: 1.6rem; line-height: 1; border-radius: 50%;
+                    background: rgba(11,31,63,.85); color: #fff; }
+.lightbox-fechar:hover, .lightbox-fechar:focus-visible { background: #ffe600; color: #0b2f63; }
+
+.paginacao { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 2rem 0 .6rem; }
+.paginacao a, .paginacao span { min-width: 2.6rem; padding: .5rem .9rem; text-align: center; border: 1px solid #1557a8;
+                                 border-radius: 999px; font-weight: 700; text-decoration: none; color: #1557a8; background: #fff; }
+.paginacao a:hover, .paginacao a:focus-visible { background: #1557a8; color: #fff; }
+.paginacao .ativo { background: #0b2f63; border-color: #0b2f63; color: #fff; }
+.paginacao .desativado { border-color: #cbd5e1; color: #94a3b8; }
+.paginacao-info { text-align: center; color: #4a5568; font-size: .9rem; margin: 0 0 2rem; }
+</style>
 <header class="pagina-topo">
     <div class="container">
         <div class="migalhas"><a href="{{ url('/') }}">Home</a><span>›</span>Multimídia<span>›</span>Galeria de fotos</div>
@@ -35,7 +57,7 @@
         @endforelse
     </div>
     @if ($fotos->hasPages())
-        <div class="mt-4">{{ $fotos->links() }}</div>
+        {{ $fotos->links('vendor.pagination.apdasp') }}
     @endif
     </div>
 

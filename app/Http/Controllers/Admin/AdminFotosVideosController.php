@@ -7,11 +7,17 @@ use App\Models\FutebolMidia;
 use App\Support\Imagens;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminFotosVideosController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'fotosevideos', 'titulo' => 'Fotos e vídeos']
+        ];
+
         $tipo = $request->query('tipo');
 
         $midias = FutebolMidia::query()
@@ -20,15 +26,21 @@ class AdminFotosVideosController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.futebol.midias.index', compact('midias', 'tipo'));
+        return view('admin.futebol.midias.index', compact('midias', 'tipo', 'caminhos'));
     }
 
     public function create(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'fotosevideos', 'titulo' => 'Fotos e vídeos'],
+            ['url' => 'fotosevideos', 'titulo' => 'Novo Fotos e vídeos'],
+        ];
+
         $tipoInicial = $request->query('tipo') === 'video' ? 'video' : 'foto';
         $midia = new FutebolMidia(['tipo' => $tipoInicial, 'ativo' => true, 'ordem' => 0]);
 
-        return view('admin.futebol.midias.create', compact('midia'));
+        return view('admin.futebol.midias.create', compact('midia','caminhos'));
     }
 
     public function store(Request $request)
@@ -46,7 +58,13 @@ class AdminFotosVideosController extends Controller
 
     public function edit(FutebolMidia $midia)
     {
-        return view('admin.futebol.midias.edit', compact('midia'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'fotosevideos', 'titulo' => 'Fotos e vídeos'],
+            ['url' => 'fotosevideos', 'titulo' => 'Editar Fotos e vídeos'],
+        ];
+
+        return view('admin.futebol.midias.edit', compact('midia','caminhos'));
     }
 
     public function update(Request $request, FutebolMidia $midia)

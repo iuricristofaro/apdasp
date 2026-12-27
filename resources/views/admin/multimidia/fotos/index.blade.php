@@ -9,9 +9,7 @@
         </a>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+    <x-alert :message='session("msg")' :status='session("status")' />
 
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-4">

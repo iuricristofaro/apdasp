@@ -58,8 +58,8 @@
     <div class="card-body pb-2">
         <p class="text-muted small mb-2">
             Digite só vitórias, empates, derrotas e gols. <strong>J, P e SG</strong> (jogos, pontos e saldo) são calculados,
-            e a ordem das posições no site também. Pontos: vitória = {{ \App\Models\ClassificacaoTime::PONTOS_VITORIA }},
-            empate = {{ \App\Models\ClassificacaoTime::PONTOS_EMPATE }}. Use "Ajuste" para perda ou bônus de pontos.
+            e a ordem das posições no site também. Pontos: vitória = {{ \App\Models\FutebolTime::PONTOS_VITORIA }},
+            empate = {{ \App\Models\FutebolTime::PONTOS_EMPATE }}. Use "Ajuste" para perda ou bônus de pontos.
             O círculo marca a linha destacada (APDASP).
         </p>
         @error('times') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
@@ -100,8 +100,8 @@
 
 <script>
     (function () {
-        const PV = {{ \App\Models\ClassificacaoTime::PONTOS_VITORIA }};
-        const PE = {{ \App\Models\ClassificacaoTime::PONTOS_EMPATE }};
+        const PV = {{ \App\Models\FutebolTime::PONTOS_VITORIA }};
+        const PE = {{ \App\Models\FutebolTime::PONTOS_EMPATE }};
         const corpo  = document.getElementById('linhas');
         const modelo = document.getElementById('linha-modelo').innerHTML;
         const vazio  = document.getElementById('vazio');

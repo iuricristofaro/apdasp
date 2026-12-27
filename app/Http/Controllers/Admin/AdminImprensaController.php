@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminImprensaController extends Controller
 {
@@ -16,37 +17,52 @@ class AdminImprensaController extends Controller
 
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'imprensa', 'titulo' => 'Imprensa']
+        ];
+
         $materias = ImprensaMateria::recentes()->paginate(15);
 
-        return view('admin.multimidia.imprensa.index', compact('materias'));
+        return view('admin.multimidia.imprensa.index', compact('materias', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'imprensa', 'titulo' => 'Imprensa'],
+            ['url' => 'imprensa', 'titulo' => 'Novo Imprensa']
+        ];
+
         $materia = new ImprensaMateria(['data' => today(), 'ativo' => true]);
 
-        return view('admin.multimidia.imprensa.create', compact('materia'));
+        return view('admin.multimidia.imprensa.create', compact('materia', 'caminhos'));
     }
 
     public function store(Request $request)
     {
         ImprensaMateria::create($this->validar($request));
-
-        return redirect()->route('admin.multimidia.imprensa.index')
-            ->with('success', 'Matéria cadastrada.');
+        Toast::success('Imprensa cadastrada com sucesso!');
+        return redirect()->route('admin.multimidia.imprensa.index');
     }
 
     public function edit(ImprensaMateria $materia)
     {
+         $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'imprensa', 'titulo' => 'Imprensa'],
+            ['url' => 'imprensa', 'titulo' => 'Editar Imprensa']
+        ];
         return view('admin.multimidia.imprensa.edit', compact('materia'));
     }
 
     public function update(Request $request, ImprensaMateria $materia)
     {
         $materia->update($this->validar($request));
-
-        return redirect()->route('admin.multimidia.imprensa.index')
-            ->with('success', 'Matéria atualizada.');
+        
+        Toast::success('Editar cadastrada com sucesso!');
+        return redirect()->route('admin.multimidia.imprensa.index');
     }
 
     public function destroy(ImprensaMateria $materia)

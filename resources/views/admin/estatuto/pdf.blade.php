@@ -4,9 +4,7 @@
 <div class="container-fluid">
     <h3 class="mb-3">PDF do estatuto</h3>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+    <x-alert :message='session("msg")' :status='session("status")' />
 
     <div class="card mb-3">
         <div class="card-header">Arquivo atual</div>

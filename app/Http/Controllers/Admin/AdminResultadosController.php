@@ -2,35 +2,120 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Database\Eloquent\Builder;
-use App\Models\Resultado;
+use App\Http\Controllers\Controller;
+use App\Models\EsporteModalidade;
+use App\Models\EsporteResultado;
+use Illuminate\Http\Request;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
-class AdminResultadosController extends AdminEsporteController
+class AdminResultadosController extends Controller
 {
-    protected function model(): string
+    public function index(Request $request)
     {
-        return Resultado::class;
+
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'resultados', 'titulo' => 'Resultados']
+        ];
+
+        $resultados = EsporteResultado::query()
+            ->with('modalidade')
+            ->when($request->filled('busca'), function ($q) use ($request) {
+                $termo = '%' . $request->busca . '%';
+                $q->where(fn ($w) => $w->where('competicao', 'like', $termo)
+                    ->orWhere('mandante', 'like', $termo)
+                    ->orWhere('visitante', 'like', $termo));
+            })
+            ->when($request->filled('modalidade'), fn ($q) => $q->where('esporte_modalidade_id', $request->modalidade))
+            ->recentes()
+            ->paginate(20)
+            ->withQueryString();
+
+        $modalidades = EsporteModalidade::ordenadas()->get();
+
+        return view('admin.esporte.resultados.index', compact('resultados', 'modalidades', 'caminhos'));
     }
 
-    protected function pasta(): string
+    public function create()
     {
-        return 'resultados';
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'resultados', 'titulo' => 'Resultados'],
+            ['url' => 'resultados', 'titulo' => 'Novo Resultados'],
+        ];
+
+        $resultado = new EsporteResultado([
+            'ativo'    => true,
+            'data'     => today(),
+            'mandante' => EsporteResultado::NOSSO_TIME,
+        ]);
+
+        return view('admin.esporte.resultados.create', $this->dadosDoFormulario($resultado), compact('caminhos'));
     }
 
-    protected function regras(): array
+    public function store(Request $request)
+    {
+        EsporteResultado::create($this->validar($request));
+
+        return redirect()->route('admin.esporte.resultados.index')
+            ->with('success', 'Resultado cadastrado.');
+    }
+
+    public function edit(EsporteResultado $resultado)
+    {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'resultados', 'titulo' => 'Resultados'],
+            ['url' => 'resultados', 'titulo' => 'Editar Resultados'],
+        ];
+
+        return view('admin.esporte.resultados.edit', $this->dadosDoFormulario($resultado), compact('caminhos'));
+    }
+
+    public function update(Request $request, EsporteResultado $resultado)
+    {
+        $resultado->update($this->validar($request));
+
+        return redirect()->route('admin.esporte.resultados.index')
+            ->with('success', 'Resultado atualizado.');
+    }
+
+    public function destroy(EsporteResultado $resultado)
+    {
+        $resultado->delete();
+
+        return redirect()->route('admin.esporte.resultados.index')
+            ->with('success', 'Resultado apagado.');
+    }
+
+    private function dadosDoFormulario(EsporteResultado $resultado): array
     {
         return [
-            'competicao' => 'required|string|max:150',
-            'data' => 'required|date',
-            'mandante' => 'nullable|string|max:100',
-            'placar' => 'nullable|string|max:10',
-            'visitante' => 'nullable|string|max:100',
-            'resultado' => 'nullable|in:V,E,D',
+            'resultado'    => $resultado,
+            'modalidades'  => EsporteModalidade::ordenadas()->get(),
+            // Competições já usadas, para sugerir ao digitar.
+            'competicoes'  => EsporteResultado::query()->select('competicao')->distinct()->orderBy('competicao')->pluck('competicao'),
         ];
     }
 
-    protected function ordenar(Builder $q): Builder
+    private function validar(Request $request): array
     {
-        return $q->orderByDesc('data')->orderByDesc('id');
+        $dados = $request->validate([
+            'data'                  => ['required', 'date'],
+            'competicao'            => ['required', 'string', 'max:120'],
+            'esporte_modalidade_id' => ['nullable', 'integer', 'exists:esporte_modalidades,id'],
+            'mandante'              => ['required', 'string', 'max:100'],
+            'gols_mandante'         => ['required', 'integer', 'min:0', 'max:999'],
+            'visitante'             => ['required', 'string', 'max:100', 'different:mandante'],
+            'gols_visitante'        => ['required', 'integer', 'min:0', 'max:999'],
+        ], [
+            'visitante.different'    => 'O mandante e o visitante precisam ser times diferentes.',
+            'gols_mandante.required' => 'Informe os gols do mandante.',
+            'gols_visitante.required' => 'Informe os gols do visitante.',
+        ]);
+
+        $dados['ativo'] = $request->boolean('ativo');
+
+        return $dados;
     }
 }

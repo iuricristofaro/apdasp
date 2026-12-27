@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container-fluid">
-    <h3 class="mb-3">Cadastrar atividade</h3>
+    <h3 class="mb-3">Nova atividade</h3>
 
     <form action="{{ route('admin.social.cultura.store') }}" method="POST">
         @csrf

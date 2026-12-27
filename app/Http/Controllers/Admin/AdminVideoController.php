@@ -5,46 +5,62 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Video;
 use Illuminate\Http\Request;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminVideoController extends Controller
 {
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'videos', 'titulo' => 'Vídeos']
+        ];
+
         $videos = Video::ordenados()->paginate(15);
 
-        return view('admin.multimidia.videos.index', compact('videos'));
+        return view('admin.multimidia.videos.index', compact('videos', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'videos', 'titulo' => 'Vídeos'],
+            ['url' => 'create', 'titulo' => 'Novo vídeo'],
+        ];
+
         $video = new Video([
             'descricao' => 'Em Libras, com legenda em português.',
             'ordem'     => (Video::max('ordem') ?? 0) + 1,
             'ativo'     => true,
         ]);
 
-        return view('admin.multimidia.videos.create', compact('video'));
+        return view('admin.multimidia.videos.create', compact('video', 'caminhos'));
     }
 
     public function store(Request $request)
     {
         Video::create($this->validar($request));
-
-        return redirect()->route('admin.multimidia.videos.index')
-            ->with('success', 'Vídeo cadastrado.');
+        Toast::success('Vídeo cadastrado com sucesso!');
+        return redirect()->route('admin.multimidia.videos.index');
     }
 
     public function edit(Video $video)
     {
-        return view('admin.multimidia.videos.edit', compact('video'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'videos', 'titulo' => 'Vídeos'],
+            ['url' => 'edit', 'titulo' => 'Editar vídeo'],
+        ];
+        return view('admin.multimidia.videos.edit', compact('video', 'caminhos'));
     }
 
     public function update(Request $request, Video $video)
     {
         $video->update($this->validar($request));
+        Toast::success('Vídeo atualizado com sucesso!');
 
-        return redirect()->route('admin.multimidia.videos.index')
-            ->with('success', 'Vídeo atualizado.');
+        return redirect()->route('admin.multimidia.videos.index');
     }
 
     public function destroy(Video $video)

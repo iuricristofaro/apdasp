@@ -7,24 +7,35 @@ use App\Models\ParceiroApoiador;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminSocialController extends Controller
 {
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'parceiros', 'titulo' => 'Parceiros e Apoiadores']
+        ];
+
         $parceiros = ParceiroApoiador::ordenados()->paginate(15);
 
-        return view('admin.social.parceiros.index', compact('parceiros'));
+        return view('admin.social.parceiros.index', compact('parceiros', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'parceiros', 'titulo' => 'Parceiros e Apoiadores'],
+            ['url' => 'create', 'titulo' => 'Novo parceiro'],
+        ];
         $parceiro = new ParceiroApoiador([
             'ordem' => (ParceiroApoiador::max('ordem') ?? 0) + 1,
             'ativo' => true,
         ]);
 
-        return view('admin.social.parceiros.create', compact('parceiro'));
+        return view('admin.social.parceiros.create', compact('parceiro', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -37,13 +48,18 @@ class AdminSocialController extends Controller
 
         ParceiroApoiador::create($data);
 
-        return redirect()->route('admin.social.parceiros.index')
-            ->with('success', 'Parceiro cadastrado.');
+        Toast::success('Parceiro cadastrado com sucesso!');
+        return redirect()->route('admin.social.parceiros.index');
     }
 
     public function edit(ParceiroApoiador $parceiro)
     {
-        return view('admin.social.parceiros.edit', compact('parceiro'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'parceiros', 'titulo' => 'Parceiros e Apoiadores'],
+            ['url' => 'edit', 'titulo' => 'Editar parceiro'],
+        ];
+        return view('admin.social.parceiros.edit', compact('parceiro', 'caminhos'));
     }
 
     public function update(Request $request, ParceiroApoiador $parceiro)
@@ -61,8 +77,8 @@ class AdminSocialController extends Controller
 
         $parceiro->update($data);
 
-        return redirect()->route('admin.social.parceiros.index')
-            ->with('success', 'Parceiro atualizado.');
+        Toast::success('Parceiro atualizado com sucesso!');
+        return redirect()->route('admin.social.parceiros.index');
     }
 
     public function destroy(ParceiroApoiador $parceiro)
@@ -70,8 +86,8 @@ class AdminSocialController extends Controller
         $this->apagarLogo($parceiro);
         $parceiro->delete();
 
-        return redirect()->route('admin.social.parceiros.index')
-            ->with('success', 'Parceiro apagado.');
+        Toast::success('Parceiro apagado com sucesso!');
+        return redirect()->route('admin.social.parceiros.index');
     }
 
     private function validar(Request $request): array

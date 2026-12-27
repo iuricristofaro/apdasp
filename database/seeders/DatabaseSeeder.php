@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             CursoOficinaSeeder::class,
             EventosCalendarioExemploSeeder::class,
             FutebolCategoriasExemploSeeder::class,
+            EsporteModalidadesExemploSeeder::class,
         ]);
     }
 }

@@ -6,11 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\FutebolJogo;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminJogosController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'jogos', 'titulo' => 'Jogos e resultados'],
+        ];
+
         $jogos = FutebolJogo::query()
             ->when($request->filled('situacao'), fn ($q) => $q->where('situacao', $request->situacao))
             ->when($request->filled('busca'), function ($q) use ($request) {
@@ -24,14 +30,20 @@ class AdminJogosController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.futebol.jogos.index', compact('jogos'));
+        return view('admin.futebol.jogos.index', compact('jogos', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'jogos', 'titulo' => 'Jogos e resultados'],
+            ['url' => 'create', 'titulo' => 'Novo Jogos e resultados'],
+        ];
+
         $jogo = new FutebolJogo(['mando' => 'casa', 'situacao' => 'agendado', 'competicao' => 'Campeonato']);
 
-        return view('admin.futebol.jogos.create', compact('jogo'));
+        return view('admin.futebol.jogos.create', compact('jogo', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -44,7 +56,13 @@ class AdminJogosController extends Controller
 
     public function edit(FutebolJogo $jogo)
     {
-        return view('admin.futebol.jogos.edit', compact('jogo'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'jogos', 'titulo' => 'Jogos e resultados'],
+            ['url' => 'edit', 'titulo' => 'Editar Jogos e resultados'],
+        ];
+        
+        return view('admin.futebol.jogos.edit', compact('jogo', 'caminhos'));
     }
 
     public function update(Request $request, FutebolJogo $jogo)

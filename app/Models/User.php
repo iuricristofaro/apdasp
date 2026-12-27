@@ -28,19 +28,7 @@ class User extends Authenticatable
         'name',
         'email',
         'image',
-        'document',
-        'genre',
-        'civil_status',
-        'date_of_birth',
-        'cep',
-        'street',
-        'number',
-        'complement',
-        'state',
-        'city',
-        'neighborhood',
-        'telephone',
-        'mobile',
+        'cpf',
         'carga',
         'password',
     ];
@@ -93,19 +81,9 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->roles->contains('name', 'Admin');
-    }
-
-    public function bettings(): HasMany
-    {
-        return $this->hasMany(Betting::class);
-    }
-
-    public function bettingsParticipating(): BelongsToMany
-    {
-        return $this->belongsToMany(Betting::class, 'betting_users')
-                    ->withPivot('points')
-                    ->withTimestamps();
+        return $this->roles->contains(
+            fn ($role) => strtolower($role->name) === 'admin'
+        );
     }
 
     public function getRoundsAttribute()
@@ -181,45 +159,6 @@ class User extends Authenticatable
     public function hasRoleAcl(): bool
     {
         return $this->isAdmin() || $this->hasPermissionAcl('acl');
-    }
-
-
-    
-    public function genreTranslated(): string
-    {
-        return match ($this->genre) {
-            'male' => 'Masculino',
-            'female' => 'Feminino',
-            'other' => 'Outros',
-            default => '',
-        };
-    }
-
-    public function civilStatusTranslated(): string
-    {
-        return match ($this->civil_status) {
-            'single' => 'Solteiro(a)',
-            'married' => 'Casado(a)',
-            'divorced' => 'Divorciado(a)',
-            'widowed' => 'Viúvo(a)',
-            'stable_union' => 'União Estável',
-            default => '',
-        };
-    }
-
-    public function getFullAddressAttribute(): string
-    {
-        $addressParts = [
-            $this->street,
-            $this->number,
-            $this->complement,
-            $this->neighborhood,
-            $this->city,
-            $this->state,
-            $this->cep,
-        ];
-
-        return implode(', ', array_filter($addressParts));
     }
 
     public function posts(): HasMany

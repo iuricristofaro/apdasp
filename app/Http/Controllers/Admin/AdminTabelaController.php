@@ -3,24 +3,36 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Campeonato;
+use App\Models\FutebolCampeonato as Campeonato;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminTabelaController extends Controller
 {
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'tabela', 'titulo' => 'Tabela de classificação']
+        ];
+
         $campeonatos = Campeonato::withCount('times')->latest('id')->get();
 
-        return view('admin.futebol.tabela.index', compact('campeonatos'));
+        return view('admin.futebol.tabela.index', compact('campeonatos', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'tabela', 'titulo' => 'Tabela de classificação'],
+            ['url' => 'create', 'titulo' => 'Novo Tabela de classificação']
+        ];
+
         $campeonato = new Campeonato(['ativo' => false, 'temporada' => (string) now()->year]);
 
-        return view('admin.futebol.tabela.create', compact('campeonato'));
+        return view('admin.futebol.tabela.create', compact('campeonato', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -39,9 +51,15 @@ class AdminTabelaController extends Controller
 
     public function edit(Campeonato $campeonato)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'tabela', 'titulo' => 'Tabela de classificação'],
+            ['url' => 'edit', 'titulo' => 'Editar Tabela de classificação']
+        ];
+
         $campeonato->load('times');
 
-        return view('admin.futebol.tabela.edit', compact('campeonato'));
+        return view('admin.futebol.tabela.edit', compact('campeonato', 'caminhos'));
     }
 
     public function update(Request $request, Campeonato $campeonato)

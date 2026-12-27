@@ -6,11 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\EventoCalendario;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminCalendarioEventosController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'eventos', 'titulo' => 'Calendário de eventos']
+        ];
+
         $categoria = $request->query('categoria');
         $periodo = $request->query('periodo', 'proximos');   // proximos | passados | todos
 
@@ -22,14 +28,20 @@ class AdminCalendarioEventosController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.eventos.index', compact('eventos', 'categoria', 'periodo'));
+        return view('admin.eventos.index', compact('eventos', 'categoria', 'periodo','caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'eventos', 'titulo' => 'Calendário de eventos'],
+            ['url' => 'eventos', 'titulo' => 'Novo Calendário de eventos']
+        ];
+
         $evento = new EventoCalendario(['ativo' => true, 'categoria' => 'social']);
 
-        return view('admin.eventos.create', compact('evento'));
+        return view('admin.eventos.create', compact('evento','caminhos'));
     }
 
     public function store(Request $request)
@@ -41,7 +53,13 @@ class AdminCalendarioEventosController extends Controller
 
     public function edit(EventoCalendario $evento)
     {
-        return view('admin.eventos.edit', compact('evento'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'eventos', 'titulo' => 'Calendário de eventos'],
+            ['url' => 'eventos', 'titulo' => 'Editar Calendário de eventos']
+        ];
+
+        return view('admin.eventos.edit', compact('evento', 'caminhos'));
     }
 
     public function update(Request $request, EventoCalendario $evento)

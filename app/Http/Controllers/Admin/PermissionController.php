@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Jeremykenedy\LaravelToast\Facades\Toast;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
 class PermissionController extends Controller
 {
@@ -21,15 +23,25 @@ class PermissionController extends Controller
 
     private $search = ['name','description'];
 
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('auth'),
+            new Middleware('can:permission-list',   only: ['index', 'show']),
+            new Middleware('can:permission-create', only: ['create', 'store']),
+            new Middleware('can:permission-edit',   only: ['edit', 'update']),
+            new Middleware('can:permission-delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(PermissionRepositoryInterface $modelRepository)
     {
-        $this->middleware('auth');
         $this->modelRepository = $modelRepository;
     }
     /**
      * Display a listing of the resource.
      */
-    public function index(PermissionRepositoryInterface $modelRepository)
+    public function index(Request $request, PermissionRepositoryInterface $modelRepository)
     {
         $caminhos = [
             ['url'=>'', 'titulo'=>'Dashboard'],
@@ -79,6 +91,10 @@ class PermissionController extends Controller
      */
     public function store(PermissionRepositoryInterface $modelRepository, Request $request)
     {
+        $data = $request->validate([
+            'name'        => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ]);
 
         try {
             $data = $request->all();
@@ -143,6 +159,12 @@ class PermissionController extends Controller
      */
     public function update(PermissionRepositoryInterface $modelRepository, Request $request, string $id)
     {
+
+        $data = $request->validate([
+            'name'        => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ]);
+        
         try {
             $data = $request->all();
             $permisson = $this->modelRepository->findWhereLike(['id'], $id)->first();

@@ -15,11 +15,11 @@ class GaleriaFotosController extends Controller
             ? $request->categoria
             : null;
 
-        $fotos = FotoGaleria::ativas()
-            ->when($categoria, fn ($q) => $q->where('categoria', $categoria))
-            ->ordenadas()
-            ->paginate(24)
-            ->withQueryString();
+        $fotos = FotoGaleria::query()
+        ->when($categoria, fn ($q) => $q->where('categoria', $categoria))
+        ->orderBy('ordem')->orderByDesc('id')
+        ->paginate(24)
+        ->withQueryString();
 
         return view('web.galeria.galeria-fotos', [
             'fotos'      => $fotos,

@@ -11,6 +11,11 @@ class AdminInterpreteController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'interprete de libras', 'titulo' => 'Intérprete de Libras']
+        ];
+
         $pedidos = PedidoInterprete::query()
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('de'), fn ($q) => $q->whereDate('data_evento', '>=', $request->de))
@@ -29,15 +34,21 @@ class AdminInterpreteController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.servicos.interprete.index', compact('pedidos'));
+        return view('admin.servicos.interprete.index', compact('pedidos', 'caminhos'));
     }
 
     // Para registrar um pedido recebido por telefone, WhatsApp ou pessoalmente.
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'interprete de libras', 'titulo' => 'Intérprete de Libras'],
+            ['url' => 'create', 'titulo' => 'Novo Intérprete de Libras']
+        ];
+
         $pedido = new PedidoInterprete(['status' => 'pendente']);
 
-        return view('admin.servicos.interprete.create', compact('pedido'));
+        return view('admin.servicos.interprete.create', compact('pedido', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -50,7 +61,13 @@ class AdminInterpreteController extends Controller
 
     public function edit(PedidoInterprete $pedido)
     {
-        return view('admin.servicos.interprete.edit', compact('pedido'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'interprete de libras', 'titulo' => 'Intérprete de Libras'],
+            ['url' => 'edit', 'titulo' => 'edit Intérprete de Libras']
+        ];
+
+        return view('admin.servicos.interprete.edit', compact('pedido', 'caminhos'));
     }
 
     public function update(Request $request, PedidoInterprete $pedido)

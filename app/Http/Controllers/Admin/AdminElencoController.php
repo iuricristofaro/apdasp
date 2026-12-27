@@ -7,11 +7,17 @@ use App\Models\ElencoMembro;
 use App\Support\Imagens;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminElencoController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'elenco', 'titulo' => 'Elenco']
+        ];
+
         $posicoes = array_keys(ElencoMembro::POSICOES);
 
         $membros = ElencoMembro::query()
@@ -23,14 +29,20 @@ class AdminElencoController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.futebol.elenco.index', compact('membros'));
+        return view('admin.futebol.elenco.index', compact('membros', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'carteirinha de associado', 'titulo' => 'Carteirinha de associado'],
+            ['url' => 'create', 'titulo' => 'Novo Elenco'],
+        ];
+
         $membro = new ElencoMembro(['ativo' => true, 'ordem' => 0, 'posicao' => 'Goleiro']);
 
-        return view('admin.futebol.elenco.create', compact('membro'));
+        return view('admin.futebol.elenco.create', compact('membro', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -49,7 +61,13 @@ class AdminElencoController extends Controller
 
     public function edit(ElencoMembro $membro)
     {
-        return view('admin.futebol.elenco.edit', compact('membro'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'elenco', 'titulo' => 'Elenco'],
+            ['url' => 'edit', 'titulo' => 'Novo Elenco'],
+        ];
+
+        return view('admin.futebol.elenco.edit', compact('membro', 'caminhos'));
     }
 
     public function update(Request $request, ElencoMembro $membro)

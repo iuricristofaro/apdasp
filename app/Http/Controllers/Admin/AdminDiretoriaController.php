@@ -7,24 +7,36 @@ use App\Models\DiretoriaMembro;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminDiretoriaController extends Controller
 {
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'diretoria', 'titulo' => 'Diretoria']
+        ];
+
         $membros = DiretoriaMembro::ordenados()->paginate(15);
 
-        return view('admin.diretoria.index', compact('membros'));
+        return view('admin.diretoria.index', compact('membros', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'diretoria', 'titulo' => 'Diretoria'],
+            ['url' => 'create', 'titulo' => 'Novo membro'],
+        ];
+
         $membro = new DiretoriaMembro([
             'ordem' => (DiretoriaMembro::max('ordem') ?? 0) + 1,
-            'ativo' => true,
+            'ativo' => true
         ]);
 
-        return view('admin.diretoria.create', compact('membro'));
+        return view('admin.diretoria.create', compact('membro', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -36,14 +48,19 @@ class AdminDiretoriaController extends Controller
         }
 
         DiretoriaMembro::create($data);
-
-        return redirect()->route('admin.diretoria.index')
-            ->with('success', 'Membro cadastrado.');
+        Toast::success('Membro cadastrado com sucesso!');
+        return redirect()->route('admin.diretoria.index');
     }
 
     public function edit(DiretoriaMembro $membro)
     {
-        return view('admin.diretoria.edit', compact('membro'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'diretoria', 'titulo' => 'Diretoria'],
+            ['url' => 'edit', 'titulo' => 'Editar membro'],
+        ];
+
+        return view('admin.diretoria.edit', compact('membro', 'caminhos'));
     }
 
     public function update(Request $request, DiretoriaMembro $membro)
@@ -60,9 +77,8 @@ class AdminDiretoriaController extends Controller
         }
 
         $membro->update($data);
-
-        return redirect()->route('admin.diretoria.index')
-            ->with('success', 'Membro atualizado.');
+        Toast::success('Membro atualizado com sucesso!');
+        return redirect()->route('admin.diretoria.index');
     }
 
     public function destroy(DiretoriaMembro $membro)
@@ -70,8 +86,8 @@ class AdminDiretoriaController extends Controller
         $this->apagarFoto($membro);
         $membro->delete();
 
-        return redirect()->route('admin.diretoria.index')
-            ->with('success', 'Membro apagado.');
+        Toast::success('Membro apagado com sucesso!');
+        return redirect()->route('admin.diretoria.index');
     }
 
     private function validar(Request $request): array

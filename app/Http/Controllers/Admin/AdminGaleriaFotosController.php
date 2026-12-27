@@ -7,25 +7,37 @@ use App\Models\FotoGaleria;
 use App\Support\Imagens;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminGaleriaFotosController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'galeria', 'titulo' => 'Galeria de fotos']
+        ];
+
         $fotos = FotoGaleria::query()
             ->when($request->filled('categoria'), fn ($q) => $q->where('categoria', $request->categoria))
             ->ordenadas()
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.multimidia.fotos.index', compact('fotos'));
+        return view('admin.multimidia.fotos.index', compact('fotos', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'galeria', 'titulo' => 'Galeria de fotos'],
+            ['url' => 'galeria', 'titulo' => 'Novo Galeria de fotos'],
+        ];
+
         $foto = new FotoGaleria(['ordem' => 0, 'ativo' => true]);
 
-        return view('admin.multimidia.fotos.create', compact('foto'));
+        return view('admin.multimidia.fotos.create', compact('foto', 'caminhos'));
     }
 
     // Aceita várias fotos de uma vez: cada arquivo vira um registro.
@@ -64,7 +76,13 @@ class AdminGaleriaFotosController extends Controller
 
     public function edit(FotoGaleria $foto)
     {
-        return view('admin.multimidia.fotos.edit', compact('foto'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'galeria', 'titulo' => 'Galeria de fotos'],
+            ['url' => 'galeria', 'titulo' => 'Editar Galeria de fotos'],
+        ];
+
+        return view('admin.multimidia.fotos.edit', compact('foto', 'caminhos'));
     }
 
     public function update(Request $request, FotoGaleria $foto)

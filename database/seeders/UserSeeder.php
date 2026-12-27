@@ -81,9 +81,9 @@ class UserSeeder extends Seeder
 
             try {
                 $userGerente = User::firstOrCreate(
-                    ['email' => 'amandacristofaro@gmail.com'],
+                    ['email' => 'apdasp93@gmail.com'],
                     [
-                        'name' => 'Amanda Cristofaro',
+                        'name' => 'Eduardo Lorenzini',
                         'password' => Hash::make('123456'),
                         'created_at' => $startDate,
                         'updated_at' => $startDate,

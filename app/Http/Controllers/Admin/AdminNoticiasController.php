@@ -7,11 +7,17 @@ use App\Models\NoticiaSite;
 use App\Support\Imagens;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminNoticiasController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'noticias', 'titulo' => 'Notícias']
+        ];
+
         $noticias = NoticiaSite::query()
             ->when($request->filled('busca'), fn ($q) =>
                 $q->where('titulo', 'like', '%' . $request->busca . '%'))
@@ -19,14 +25,20 @@ class AdminNoticiasController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.multimidia.noticias.index', compact('noticias'));
+        return view('admin.multimidia.noticias.index', compact('noticias', 'caminhos'));
     }
 
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'noticias', 'titulo' => 'Notícias'],
+            ['url' => 'create', 'titulo' => 'Novo Notícias']
+        ];
+
         $noticia = new NoticiaSite(['data_publicacao' => today(), 'ativo' => true]);
 
-        return view('admin.multimidia.noticias.create', compact('noticia'));
+        return view('admin.multimidia.noticias.create', compact('noticia', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -45,7 +57,13 @@ class AdminNoticiasController extends Controller
 
     public function edit(NoticiaSite $noticia)
     {
-        return view('admin.multimidia.noticias.edit', compact('noticia'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'noticias', 'titulo' => 'Notícias'],
+            ['url' => 'edit', 'titulo' => 'Editar Notícias']
+        ];
+
+        return view('admin.multimidia.noticias.edit', compact('noticia', 'caminhos'));
     }
 
     public function update(Request $request, NoticiaSite $noticia)

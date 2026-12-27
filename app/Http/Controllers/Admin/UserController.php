@@ -2,164 +2,180 @@
 
 namespace App\Http\Controllers\Admin;
 
-
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\Request;
+use App\Models\Role;
 use App\Models\User;
-use App\Support\Cropper;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
-class UserController extends Controller
+class UserController extends Controller implements HasMiddleware
 {
-
-    
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public static function middleware(): array
     {
-               
-        $caminhos = [
-            ['url'=>'', 'titulo'=>'Dashboard'],
-            ['url'=>'users', 'titulo'=>'Usuários'],
+        return [
+            new Middleware('auth'),
+            new Middleware('can:manage_users'),
         ];
-
-        $users = User::orderBy('id','DESC')->paginate(5);
-
-        return view('admin.users.index', [
-            'users' => $users,
-            'caminhos' => $caminhos
-        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function index()
+    {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'users', 'titulo' => 'Usuários'],
+        ];
+
+        $users = User::with('roles')->orderBy('id', 'DESC')->paginate(10);
+
+        return view('admin.users.index', compact('users', 'caminhos'));
+    }
+
     public function create()
     {
         $caminhos = [
-            ['url'=>'', 'titulo'=>'Dashboard'],
-            ['url'=>'users', 'titulo'=>'Usuários'],
-            ['url'=>'create', 'titulo'=>'Novo'],
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'users', 'titulo' => 'Usuários'],
+            ['url' => 'create', 'titulo' => 'Novo'],
         ];
 
-        return view('admin.users.create', ['caminhos' => $caminhos]);
+        $roles     = Role::orderBy('name')->get();
+        $userRoles = [];
+        $user      = new User();
+
+        return view('admin.users.create', compact('caminhos', 'roles', 'userRoles', 'user'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        $userCreate = User::create($request->all());
+        $data = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
+            'cpf'      => ['nullable', 'string', 'max:14', 'unique:users,cpf'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'roles'    => ['nullable', 'array'],
+            'roles.*'  => ['exists:roles,id'],
+        ]);
 
+        $roles = $data['roles'] ?? [];
+        unset($data['roles']);
 
-        if(!empty($request->file('cover'))){
-            $userCreate->cover = $request->file('cover')->store('user');
-            $userCreate->save();
+        $data['password'] = Hash::make($data['password']);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('users', 'public');
         }
 
-        return redirect()->route('users.create', compact('userCreate'))->with(['message' => 'Cliente cadastrado com sucesso!']);
+        $user = User::create($data);
+        $user->roles()->sync($roles);
+
+        Toast::success('Usuário cadastrado com sucesso!');
+
+        return redirect()->route('users.index');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-
         $caminhos = [
-            ['url'=>'', 'titulo'=>'Dashboard'],
-            ['url'=>'users', 'titulo'=>'Usuários'],
-            ['url'=>'show', 'titulo'=>'Show'],
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'users', 'titulo' => 'Usuários'],
+            ['url' => 'show', 'titulo' => 'Show'],
         ];
 
-        if (!$user = User::find($id))
+        if (! $user = User::with('roles')->find($id)) {
             return redirect()->route('users.index');
-        
+        }
 
-        return view('admin.users.show', [
-            'user' => $user,
-            'caminhos' => $caminhos
-        ]);
+        $delete = (bool) $request->get('delete', false);
+
+        return view('admin.users.show', compact('user', 'caminhos', 'delete'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-
         $caminhos = [
-            ['url'=>'', 'titulo'=>'Dashboard'],
-            ['url'=>'users', 'titulo'=>'Usuários'],
-            ['url'=>'show', 'titulo'=>'Show'],
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => route('users.index'), 'titulo' => 'Usuários'],
+            ['url' => 'edit', 'titulo' => 'Editar'],
         ];
 
-        if (!$user = User::find($id))
+        if (! $user = User::with('roles')->find($id)) {
             return redirect()->route('users.index');
-        
-        return view('admin.users.edit', [
-            'user' => $user,
-            'caminhos' => $caminhos
-        ]);
+        }
+
+        $roles     = Role::orderBy('name')->get();
+        $userRoles = $user->roles->pluck('id')->toArray();
+
+        return view('admin.users.edit', compact('user', 'caminhos', 'roles', 'userRoles'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
-
-        $user = User::find($id);
-
-     
-        if(!empty($request->file('cover'))){
-            Storage::delete($user->cover);
-            Cropper::flush($user->cover);
-            $user->cover = '';
+        if (! $user = User::find($id)) {
+            return redirect()->route('users.index');
         }
 
-        $user->update($request->all());
+        $data = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'cpf'      => ['nullable', 'string', 'max:14', Rule::unique('users', 'cpf')->ignore($user->id)],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'roles'    => ['nullable', 'array'],
+            'roles.*'  => ['exists:roles,id'],
+        ]);
 
-        if(!empty($request->file('cover'))){
-            $user->cover = $request->file('cover')->store('user');
+        $roles = $data['roles'] ?? [];
+        unset($data['roles']);
+
+        if (! empty($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        } else {
+            unset($data['password']);   // senha em branco = mantém a atual
         }
 
-        
+        if ($request->hasFile('image')) {
+            if ($user->image) {
+                Storage::disk('public')->delete($user->image);
+            }
+            $data['image'] = $request->file('image')->store('users', 'public');
+        } else {
+            unset($data['image']);
+        }
 
-        return redirect()->route('users.edit', compact('user'))->with(['message' => 'Cliente atualizado com sucesso!']);
+        $user->update($data);
+        $user->roles()->sync($roles);
+
+        Toast::success('Usuário atualizado com sucesso!');
+
+        return redirect()->route('users.edit', $user->id);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        if (!$user = User::find($id))
+        if (! $user = User::find($id)) {
             return redirect()->route('users.index');
+        }
 
+        if ($user->id === auth()->id()) {
+            Toast::error('Você não pode apagar o seu próprio usuário.');
+
+            return redirect()->route('users.index');
+        }
+
+        if ($user->image) {
+            Storage::disk('public')->delete($user->image);
+        }
+
+        $user->roles()->detach();
         $user->delete();
+
+        Toast::success('Usuário excluído com sucesso!');
 
         return redirect()->route('users.index');
     }

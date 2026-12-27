@@ -5,19 +5,30 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\QuemSomos;
 use Illuminate\Http\Request;
+use Jeremykenedy\LaravelToast\Facades\Toast;
 
 class AdminQuemSomosController extends Controller
 {
     public function index()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'quemsomos', 'titulo' => 'Quem Somos'],
+        ];
         $paginas = QuemSomos::latest('updated_at')->paginate(15);
 
-        return view('admin.quem-somos.index', compact('paginas'));
+        return view('admin.quemsomos.index', compact('paginas', 'caminhos'));
     }
 
     public function create()
     {
-        return view('admin.quem-somos.create', ['pagina' => new QuemSomos(['ativo' => true])]);
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'quemsomos', 'titulo' => 'Quem Somos'],
+            ['url' => 'create', 'titulo' => 'Nova página'],
+        ];
+
+        return view('admin.quemsomos.create', compact('caminhos'));
     }
 
     public function store(Request $request)
@@ -27,29 +38,35 @@ class AdminQuemSomosController extends Controller
         $pagina = QuemSomos::create($data);
         $this->garantirUmAtivo($pagina);
 
-        return redirect()->route('admin.quem-somos.index')
-            ->with('success', 'Página cadastrada.');
+        Toast::success('Página cadastrada com sucesso!');
+        return redirect()->route('admin.quemsomos.index');
     }
 
-    public function edit(QuemSomos $quemSomos)
+    public function edit(QuemSomos $quemsomos)
     {
-        return view('admin.quem-somos.edit', ['pagina' => $quemSomos]);
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => route('admin.quemsomos.index'), 'titulo' => 'Quem Somos'],
+            ['url' => 'edit', 'titulo' => 'Editar página'],
+        ];
+
+        return view('admin.quemsomos.edit', compact('pagina', 'caminhos'));
     }
 
-    public function update(Request $request, QuemSomos $quemSomos)
+    public function update(Request $request, QuemSomos $quemsomos)
     {
-        $quemSomos->update($this->validar($request));
-        $this->garantirUmAtivo($quemSomos);
+        $quemsomos->update($this->validar($request));
+        $this->garantirUmAtivo($quemsomos);
 
-        return redirect()->route('admin.quem-somos.index')
-            ->with('success', 'Página atualizada.');
+        Toast::success('Página atualizada com sucesso!');
+        return redirect()->route('admin.quemsomos.index');
     }
 
-    public function destroy(QuemSomos $quemSomos)
+    public function destroy(QuemSomos $quemsomos)
     {
-        $quemSomos->delete();
+        $quemsomos->delete();
 
-        return redirect()->route('admin.quem-somos.index')
+        return redirect()->route('admin.quemsomos.index')
             ->with('success', 'Página apagada.');
     }
 

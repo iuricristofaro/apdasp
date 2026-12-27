@@ -11,6 +11,11 @@ class AdminApoioController extends Controller
 {
     public function index(Request $request)
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'apoio', 'titulo' => 'Orientação e apoio']
+        ];
+
         $pedidos = PedidoApoio::query()
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('assunto'), fn ($q) => $q->where('assunto', $request->assunto))
@@ -26,15 +31,21 @@ class AdminApoioController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.servicos.apoio.index', compact('pedidos'));
+        return view('admin.servicos.apoio.index', compact('pedidos', 'caminhos'));
     }
 
     // Para registrar um pedido recebido por telefone, WhatsApp ou pessoalmente.
     public function create()
     {
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'apoio', 'titulo' => 'Orientação e apoio'],
+            ['url' => 'apoio', 'titulo' => 'Novo Orientação e apoio'],
+        ];
+
         $pedido = new PedidoApoio(['status' => 'pendente']);
 
-        return view('admin.servicos.apoio.create', compact('pedido'));
+        return view('admin.servicos.apoio.create', compact('pedido', 'caminhos'));
     }
 
     public function store(Request $request)
@@ -47,7 +58,13 @@ class AdminApoioController extends Controller
 
     public function edit(PedidoApoio $pedido)
     {
-        return view('admin.servicos.apoio.edit', compact('pedido'));
+        $caminhos = [
+            ['url' => '', 'titulo' => 'Dashboard'],
+            ['url' => 'apoio', 'titulo' => 'Orientação e apoio'],
+            ['url' => 'apoio', 'titulo' => 'Editar Orientação e apoio'],
+        ];
+
+        return view('admin.servicos.apoio.edit', compact('pedido', 'caminhos'));
     }
 
     public function update(Request $request, PedidoApoio $pedido)
